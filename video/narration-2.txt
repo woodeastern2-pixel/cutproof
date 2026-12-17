@@ -1,0 +1,1 @@
+No account needed. This button opens a fully interactive judge sandbox with a four-cut episode. Every cut is fingerprinted over prompt, model, resolution, seed and references. Cut four carries the same fingerprint as cut two, so the guard blocks it before a single credit moves. That is twenty-four credits that never get spent twice.

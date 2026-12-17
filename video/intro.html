@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CutProof — intro</title>
+<style>
+  :root {
+    --bg: #07090b;
+    --ink: #f2f3ef;
+    --muted: #9aa39d;
+    --lime: #c9f36b;
+    --line: rgba(255,255,255,0.09);
+    --serif: "Liberation Serif", Georgia, "Times New Roman", serif;
+    --sans: "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(900px 600px at 78% 18%, rgba(201,243,107,0.10), transparent 70%),
+      radial-gradient(700px 500px at 12% 92%, rgba(120,160,255,0.08), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 84px 120px 72px;
+  }
+  .top { display: flex; align-items: center; gap: 18px; animation: rise 900ms cubic-bezier(.2,.7,.2,1) 120ms both; }
+  .mark { width: 56px; height: 56px; border-radius: 15px; background: var(--lime); display: grid; place-items: center; }
+  .mark svg { width: 30px; height: 30px; }
+  .brand { font-size: 30px; font-weight: 700; letter-spacing: -0.4px; }
+  .brand small { display: block; font-family: var(--sans); font-size: 15px; letter-spacing: 3.6px; color: var(--muted); font-weight: 400; margin-top: 4px; }
+  .center { max-width: 1420px; }
+  .kicker {
+    font-family: var(--sans); font-size: 20px; letter-spacing: 4.2px; color: var(--lime);
+    text-transform: uppercase; margin-bottom: 34px; animation: rise 900ms cubic-bezier(.2,.7,.2,1) 320ms both;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 400; font-size: 132px; line-height: 1.02; letter-spacing: -2.5px;
+    animation: rise 1000ms cubic-bezier(.2,.7,.2,1) 480ms both;
+  }
+  h1 em { display: block; font-style: italic; color: var(--lime); }
+  .sub {
+    margin-top: 40px; font-size: 30px; line-height: 1.5; color: #cfd4cd; max-width: 1180px;
+    animation: rise 900ms cubic-bezier(.2,.7,.2,1) 700ms both;
+  }
+  .bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 30px; animation: rise 900ms cubic-bezier(.2,.7,.2,1) 900ms both; }
+  .bottom span { font-size: 22px; color: var(--muted); }
+  .bottom b { color: var(--ink); font-weight: 600; }
+  .tag { font-family: var(--sans); color: var(--lime); letter-spacing: 1px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0b0d0f" stroke-width="2.2" stroke-linecap="round">
+        <path d="M6 8V6h6M6 8v10h6M14 6h4v4M14 18h4v-4" />
+      </svg>
+    </div>
+    <div class="brand">CutProof<small>PRODUCTION LEDGER</small></div>
+  </div>
+
+  <div class="center">
+    <p class="kicker">AWS Amplify Your Ideas · Hackathon entry</p>
+    <h1>Every AI cut,<em>accounted for.</em></h1>
+    <p class="sub">A production ledger, a credit guard, and a tamper-evident proof page — built on AWS Amplify Gen 3, with real files hashed in the browser.</p>
+  </div>
+
+  <div class="bottom">
+    <span>EP08 · Rooftop Reunion — an AI short drama, documented end to end</span>
+    <span class="tag">#commercial-potential</span>
+  </div>
+</body>
+</html>

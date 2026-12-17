@@ -1,0 +1,185 @@
+{
+  "scenes": [
+    {
+      "id": "intro",
+      "start": 0.0,
+      "dur": 5.0
+    },
+    {
+      "id": "s1",
+      "start": 5.0,
+      "dur": 20.0,
+      "vo": "vo1.mp3",
+      "vo_dur": 18.61,
+      "lines": [
+        {
+          "text": "This is episode eight of an AI short drama.",
+          "start": 5.0,
+          "end": 8.641
+        },
+        {
+          "text": "One slow Generate button, a second click, and seventy-four credits were gone.",
+          "start": 8.641,
+          "end": 13.496
+        },
+        {
+          "text": "And when a contest asked how it was made, the proof was scattered across five tools.",
+          "start": 13.496,
+          "end": 19.969
+        },
+        {
+          "text": "So I built CutProof: every AI cut, accounted for.",
+          "start": 19.969,
+          "end": 23.61
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "start": 25.0,
+      "dur": 22.2,
+      "vo": "vo2.mp3",
+      "vo_dur": 20.78,
+      "lines": [
+        {
+          "text": "No account needed.",
+          "start": 25.0,
+          "end": 26.154
+        },
+        {
+          "text": "This button opens a fully interactive judge sandbox with a four-cut episode.",
+          "start": 26.154,
+          "end": 30.772
+        },
+        {
+          "text": "Every cut is fingerprinted over prompt, model, resolution, seed and references.",
+          "start": 30.772,
+          "end": 35.005
+        },
+        {
+          "text": "Cut four carries the same fingerprint as cut two, so the guard blocks it before a single credit moves.",
+          "start": 35.005,
+          "end": 42.316
+        },
+        {
+          "text": "That is twenty-four credits that never get spent twice.",
+          "start": 42.316,
+          "end": 45.779
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "start": 47.2,
+      "dur": 37.9,
+      "vo": "vo3.mp3",
+      "vo_dur": 36.66,
+      "lines": [
+        {
+          "text": "Now a new cut.",
+          "start": 47.2,
+          "end": 48.443
+        },
+        {
+          "text": "Paste the prompt that already paid for a shot, and the preflight catches it: a hundred percent match, cut two, twenty-four credits already spent \u2014 paying twice for one shot.",
+          "start": 48.443,
+          "end": 57.763
+        },
+        {
+          "text": "Rewrite it as a stairwell and ask for ten-eighty: sixty credits needed, forty-eight left.",
+          "start": 57.763,
+          "end": 62.112
+        },
+        {
+          "text": "The hard cap refuses it, and names the overage.",
+          "start": 62.112,
+          "end": 64.908
+        },
+        {
+          "text": "At four-eighty it fits, so this is the only version that can be paid for.",
+          "start": 64.908,
+          "end": 69.568
+        },
+        {
+          "text": "Add the cut, then run the sandbox generation.",
+          "start": 69.568,
+          "end": 72.053
+        },
+        {
+          "text": "The credit is locked first, the file is hashed, and the cut moves to in review with its digest and its provider on the record.",
+          "start": 72.053,
+          "end": 79.82
+        },
+        {
+          "text": "The generate button is gone, because the lock is a single conditional update.",
+          "start": 79.82,
+          "end": 83.859
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "start": 85.1,
+      "dur": 38.0,
+      "vo": "vo4.mp3",
+      "vo_dur": 36.5,
+      "lines": [
+        {
+          "text": "The proof page opens for anyone, with no account.",
+          "start": 85.1,
+          "end": 88.876
+        },
+        {
+          "text": "Every event, every hash recomputed: chain verified.",
+          "start": 88.876,
+          "end": 91.813
+        },
+        {
+          "text": "Here is the real ledger: model, credits, attempts, and the SHA-256 of every delivered file.",
+          "start": 91.813,
+          "end": 98.106
+        },
+        {
+          "text": "Download the original, drop it back in, and the page recomputes the digest: match, with both hashes side by side.",
+          "start": 98.106,
+          "end": 106.497
+        },
+        {
+          "text": "Change a single pixel, and it says no.",
+          "start": 106.497,
+          "end": 109.853
+        },
+        {
+          "text": "Then a client signs off on the public page, append-only, into the same chain.",
+          "start": 109.853,
+          "end": 115.727
+        },
+        {
+          "text": "And the whole record exports as a sealed JSON manifest, or a print-to-PDF certificate.",
+          "start": 115.727,
+          "end": 121.601
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "start": 123.1,
+      "dur": 10.0,
+      "vo": "vo5.mp3",
+      "vo_dur": 4.65,
+      "lines": [
+        {
+          "text": "CutProof.",
+          "start": 123.1,
+          "end": 123.565
+        },
+        {
+          "text": "Every AI cut, and every delivered file, accounted for.",
+          "start": 123.565,
+          "end": 127.75
+        }
+      ]
+    }
+  ],
+  "total": 133.1
+}

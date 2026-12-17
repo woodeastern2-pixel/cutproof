@@ -19,20 +19,21 @@
 - [x] Headless browser walkthrough verified and fresh screenshots saved in `docs/screenshots/` (11–22).
 - [x] English article (500+ words, ~1,700): `ARTICLE_DRAFT.md`.
 - [x] Under-3-minute demo video script: `DEMO_SCRIPT.md`.
+- [x] Demo video recorded from the live deployment and produced: `downloads/CutProof_Hackathon_Demo.mp4` — 2:13.1 (133.12 s), 1920×1080, H.264 High + AAC 48 kHz stereo, 25 fps, 25.5 MiB. English voiceover (5 scenes) + burned-in English subtitles, 1.25× crop-zoom on the certificate scenes. Reproducible from `video/` (`build_timeline.py` → `record.mjs` parts A/B → `assemble.py`), which drives the live URL in headless Chromium at 1920×1080 and muxes the TTS narration, a quiet music bed and the subtitle overlays.
 - [x] README with architecture, data model, cost guard, preflight, media + S3 flow, generation providers, local run, tests, and deploy steps (including the exact S3 bucket, CORS, IAM policy and Bedrock model-access setup).
 
 ## Needs the user's AWS account / GitHub / recording (not done here)
 
-**Deployed build vs this commit:** the preview URL above was deployed from commit `fa9eae4`. This S3/generation upgrade is committed and pushed but **not yet redeployed** — the live site does not show the new download/generation features until `aws amplifygen3 deploy` runs and the S3/Bedrock env vars are set. The third migration will be applied by that deploy.
+**Deployed build vs this commit:** the preview was redeployed after the S3/generation upgrade — deployment **`xh4kvya0km`**, **3 migrations applied**, with the S3 bucket and Bedrock turned on. Verified on the live app: `GET /api/media/config` → `storage.configured: true` (`cutproof-media-042070369452-us-east-1`, `us-east-1`, prefix `cutproof`, 50 MB limit) and `generation.bedrock: true` (`amazon.nova-canvas-v1:0`, providers `bedrock, byok-openai, byok-fal, byok-webhook, demo, manual`). `npm run test:rls` is still unrun (needs `aws amplifygen3 local run`).
 
-The build sandbox had no `aws` CLI, no `aws agent-toolkit`, no Docker, and no AWS credentials, so the build itself was verified locally only. Since then: the preview backend is deployed and verified, the repo is pushed, and `npm run test:rls` is still unrun (needs `aws amplifygen3 local run`).
+**Known gap to fix in code (needs a redeploy):** on a configured build `proofApi` in `lib/studio-api.ts` reads only the Data API and never falls back to the browser sandbox store, so `/demo`'s four proof links (`Open proof & certificate`, `Proof live`, `Open proof`, `See the full chain`) 404 with “This proof is private or does not exist” unless a project happens to be published at slug `judge-demo`. That is currently the case (see step 7), so the links work, but the durable fix is the fallback — mirror the demo-mode behaviour when the live read returns nothing. Until then, unpublishing that proof breaks the judge demo's proof links again.
 
 1. **Install prerequisites** (latest AWS CLI v2, Node 22.12+, Docker or Finch).
-2. **Install the Amplify skill and capture proof** (hackathon requirement #1):
+2. ~~**Install the Amplify skill and capture proof** (hackathon requirement #1)~~ — **done:**
    ```bash
    aws agent-toolkit add-skill --skill-name aws-amplify
    ```
-   Restart the coding agent, then take the screenshot that shows the skill installed in AWS Agent Toolkit. Keep it for the Builder Center submission.
+   Screenshot of the skill installed in AWS Agent Toolkit captured for the Builder Center submission: `downloads/aws-amplify-skill-installed.png` (62 KB).
 3. **Verify AWS credentials**:
    ```bash
    aws login          # or: aws sso login
@@ -42,14 +43,14 @@ The build sandbox had no `aws` CLI, no `aws agent-toolkit`, no Docker, and no AW
    - Live preview: https://preview-o3ht--cutproof.amplify.app (`us-east-1`, http 200)
    - Judge demo: https://preview-o3ht--cutproof.amplify.app/demo
    - `DeploymentID 60thwmwizm`, preview environment; two migrations applied in filename order (`✓ Migrations applied (2 applied)`, `✓ Built`).
-   - To redeploy: `aws amplifygen3 deploy` from `work/aws-amplify-hackathon/`. Remaining checks from this step worth re-running before submission:
-     - sign up with a fresh account and **Load the sample studio**;
-     - the EP08 proof page shows the four media blocks and **Chain verified**;
-     - drop `public/demo/ep08-cut-02.png` on **Verify media file** and confirm the match;
-     - submit a client sign-off and confirm it appears in the review history and in the chain;
-     - press **Download original file** on a cut and confirm the bytes hash to the recorded digest;
-     - download the JSON manifest and confirm `"verification": "valid"` and four media entries;
-     - open the proof URL in a signed-out incognito window.
+   - To redeploy: `aws amplifygen3 deploy` from `work/aws-amplify-hackathon/`. Remaining checks from this step were re-run against the live build and pass (2026-12-17):
+     - sign up with a fresh account and **Load the sample studio** — done, seeds 6 cuts / 96 cr and publishes the proof; it lands as the 5 public cuts at `/proof/judge-demo`;
+     - the EP08 proof page shows the media blocks and **Chain verified** (every hash recomputed);
+     - drop a downloaded original on **Verify media file** and confirm the match, and an edited copy to confirm “No match”;
+     - submit a client sign-off and confirm it appears in the review history and as a new `Client sign-off recorded` chain event;
+     - press **Download original file** on a cut — the bytes hash to the recorded digest (75,658 B → `270188f0…`);
+     - download the JSON manifest — top-level keys `schema, generated_at, issuer, project, ai_disclosure, production, client_reviews, chain, media, integrity` (the validity flag lives in `integrity`, not a `verification` field);
+     - open the proof URL in a signed-out incognito window — done, loads without an account.
    - On the free Basic plan Amplify pauses a backend after 7 days without traffic; a request does not wake it — run `aws amplifygen3 backend resume` before judging/demoing again.
    - If `aws amplifygen3 deploy` reports the app name `cutproof` already exists from a different project, choose a new name in `amplify.jsonc` or create under a new app name first.
 5. **Optional local RLS test** (with `aws amplifygen3 local run` active):
@@ -58,7 +59,9 @@ The build sandbox had no `aws` CLI, no `aws agent-toolkit`, no Docker, and no AW
    ```
    The live test creates its own throwaway users and deletes them; if it is interrupted, remove the `cutproof-owner-*` / `cutproof-other-*` users manually.
 6. ~~**Push to a public GitHub repository** (hackathon requirement #4)~~ — **done:** https://github.com/woodeastern2-pixel/cutproof (public, `main`, `README.md` at the root, 88 files). `.gitignore` keeps `.env*`, `.secrets/`, `amplify.local.json`, `.amplify/`, `node_modules/`, `.next/`, and `*.tsbuildinfo` out; the sample media in `public/demo/` (~230 KB) is committed so the demo digests stay verifiable.
-7. **Record the demo video** using `DEMO_SCRIPT.md` (under 3 minutes; target 2:50). Use the judge demo for a repeatable state, and the live preview URL plus the real proof slug in the closing card.
+7. ~~**Record the demo video** using `DEMO_SCRIPT.md` (under 3 minutes; target 2:50)~~ — **done:**
+   `downloads/CutProof_Hackathon_Demo.mp4` (2:13.1, 1920×1080, H.264 + AAC, 25.5 MiB), recorded end to end against the live deployment. Shot list actually used: landing (`Amplify live`, “Every AI cut, accounted for”) → `/demo` board with Cut 04 blocked by the duplicate guard → new cut with the pasted-prompt preflight (100% match, Cut 02, 24 cr already spent) → hard cap refused at 1080p (60 needed / 48 left, 12 over) and fitting at 480p → **Run sandbox generation** → in review with the delivered-file SHA-256 and `Sandbox simulation` provider, generate button gone → `/proof/judge-demo` with **Chain verified**, ledger digests, **Download original file**, a matching re-drop, an edited-pixel copy that returns “No match”, a client sign-off written into the chain, and the JSON manifest download → closing card with the live URL, `/demo`, `/proof/judge-demo`, GitHub and `#commercial-potential`.
+   To make the proof half recordable on the live build, a studio account was created on the preview (`woodeastern2@gmail.com`, password saved in the vault under `preview-o3ht--cutproof.amplify.app`) and the sample studio was loaded, which seeds and publishes “EP08 · Rooftop Reunion” (5 cuts, 96/120 cr, real sample-media digests) at **https://preview-o3ht--cutproof.amplify.app/proof/judge-demo**. The demo sign-off written during recording is part of that public review history; the proof can be unpublished/re-published from the studio if a clean chain is wanted before judging.
 8. ~~**Finalize `ARTICLE_DRAFT.md`**~~ — **done:**
    - draft-notes block removed,
    - `[LIVE URL]` filled with https://preview-o3ht--cutproof.amplify.app (plus the `/demo` judge link) and the GitHub URL in place,

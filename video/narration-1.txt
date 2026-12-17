@@ -1,0 +1,1 @@
+This is episode eight of an AI short drama. One slow Generate button, a second click, and seventy-four credits were gone. And when a contest asked how it was made, the proof was scattered across five tools. So I built CutProof: every AI cut, accounted for.
