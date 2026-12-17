@@ -104,6 +104,9 @@ LINE_H = 52
 MAX_W = 1460
 PAD_X, PAD_Y = 30, 18
 BOTTOM_MARGIN = 76
+# The closing card keeps its own footer line at the very bottom, so scene 5's
+# subtitles are lifted to sit in the empty band above it instead of covering it.
+SUB_LIFT = {"s5": 70}
 
 
 def wrap(text: str, font) -> list[str]:
@@ -138,7 +141,7 @@ for sid in ["s1", "s2", "s3", "s4", "s5"]:
         path = SUB_DIR / f"{sid}-{idx:02d}.png"
         img.save(path)
         x = (W - box_w) // 2
-        y = H - BOTTOM_MARGIN - box_h
+        y = H - BOTTOM_MARGIN - box_h - SUB_LIFT.get(sid, 0)
         overlays.append({
             "path": path,
             "x": x,
@@ -161,10 +164,14 @@ for i, start in enumerate(vo_starts):
         f"adelay={ms}|{ms},volume=1.0[v{i}]"
     )
 bed_idx = len(vo)
+# The bed is shorter than the piece, so it is faded out over its own last four
+# seconds instead of stopping dead under the closing narration.
+bed_dur = probe_duration(VIDEO / "bed.mp3")
+bed_fade = min(total - 4, bed_dur - 4)
 filters.append(
     f"[{bed_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
     f"atrim=0:{total:.3f},volume=0.15,afade=t=in:st=0:d=2.5,"
-    f"afade=t=out:st={total - 4:.3f}:d=4[bed]"
+    f"afade=t=out:st={bed_fade:.3f}:d=4[bed]"
 )
 mix_inputs = "".join(f"[v{i}]" for i in range(len(vo))) + "[bed]"
 filters.append(f"{mix_inputs}amix=inputs={len(vo) + 1}:duration=longest:dropout_transition=0:normalize=0[mix]")
@@ -197,7 +204,7 @@ subprocess.run([
     "-af",
     f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
     f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
-    f":offset={m['target_offset']}:linear=true",
+    f":offset={m['target_offset']}:linear=true,apad=whole_dur={total:.3f}",
     "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
     str(REC / "audio.m4a"),
 ], check=True)
@@ -216,6 +223,7 @@ fc = [
     f"[1:v]trim=start={lead_b:.3f}:duration={len_b:.3f},setpts=PTS-STARTPTS,"
     f"crop=1536:864:192:108,scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p[vB]",
     f"[2:v]trim=start={lead_c:.3f}:duration={len_c:.3f},setpts=PTS-STARTPTS,"
+    f"tpad=stop_mode=clone:stop_duration={len_c:.3f},"
     f"scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p[vC]",
     "[vA][vB][vC]concat=n=3:v=1:a=0[base]",
 ]

@@ -128,7 +128,9 @@ Browser: crypto.subtle file digests + chain re-verification
 **On-screen text:** `CutProof — every AI cut, accounted for.`
 
 **Voiceover:**
-> "CutProof. Every AI cut — and every delivered file — accounted for."
+> "CutProof. Every AI cut — and every delivered file — accounted for. Built for the AWS Amplify Your Ideas Competition."
+
+(The last sentence is required: the rules ask the demo video to mention the competition verbally. The closing card repeats it as `AWS AMPLIFY YOUR IDEAS COMPETITION`.)
 
 ---
 

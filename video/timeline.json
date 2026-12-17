@@ -164,22 +164,27 @@
     {
       "id": "s5",
       "start": 123.1,
-      "dur": 10.0,
+      "dur": 12.42,
       "vo": "vo5.mp3",
-      "vo_dur": 4.65,
+      "vo_dur": 7.07,
       "lines": [
         {
           "text": "CutProof.",
           "start": 123.1,
-          "end": 123.565
+          "end": 123.493
         },
         {
           "text": "Every AI cut, and every delivered file, accounted for.",
-          "start": 123.565,
-          "end": 127.75
+          "start": 123.493,
+          "end": 127.028
+        },
+        {
+          "text": "Built for the AWS Amplify Your Ideas Competition.",
+          "start": 127.028,
+          "end": 130.17
         }
       ]
     }
   ],
-  "total": 133.1
+  "total": 135.52
 }

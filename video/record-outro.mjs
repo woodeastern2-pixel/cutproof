@@ -2,6 +2,7 @@ import { chromium } from 'playwright'
 import fs from 'node:fs'
 
 const OUT = process.env.OUTDIR || '/workspace/.cache/vid/outro'
+const WAIT_MS = Number(process.env.WAIT_MS || 11500)
 fs.mkdirSync(OUT, { recursive: true })
 const browser = await chromium.launch({
   headless: true,
@@ -15,7 +16,7 @@ const context = await browser.newContext({
 const page = await context.newPage()
 const html = fs.readFileSync('/workspace/work/aws-amplify-hackathon/video/outro-card.html', 'utf8')
 await page.setContent(html, { waitUntil: 'load' })
-await page.waitForTimeout(11500)
+await page.waitForTimeout(WAIT_MS)
 await context.close()
 await browser.close()
-console.log('recorded outro card')
+console.log(`recorded outro card (${WAIT_MS} ms)`)
