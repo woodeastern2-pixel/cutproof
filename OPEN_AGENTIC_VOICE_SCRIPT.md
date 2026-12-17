@@ -14,7 +14,7 @@ Press record. Wait 3 seconds. Breathe. Then start Scene 1.
 
 ---
 
-## Scene 1 · The problem (0:00 – 0:20)
+## Scene 1 · The problem (0:00 – 0:19)
 
 **1.** This is Episode 08 / of an AI short drama.
 （이건 AI 숏드라마 '에피소드 8'입니다）
@@ -29,7 +29,7 @@ Press record. Wait 3 seconds. Breathe. Then start Scene 1.
 
 ---
 
-## Scene 2 · A site any agent can use (0:20 – 0:45)
+## Scene 2 · A site any agent can use (0:19 – 0:46)
 
 **4.** Now CutProof is also a site / an agent can use.
 （이제 CutProof는 에이전트가 쓸 수 있는 사이트이기도 합니다）
@@ -53,7 +53,7 @@ Press record. Wait 3 seconds. Breathe. Then start Scene 1.
 
 ---
 
-## Scene 3 · The agent cannot waste money (0:45 – 1:10)
+## Scene 3 · The agent cannot waste money (0:46 – 1:11)
 
 **10.** Now I ask it / to price a shot.
 （이제 샷 하나의 가격을 물어봅니다）
@@ -74,7 +74,7 @@ Press record. Wait 3 seconds. Breathe. Then start Scene 1.
 
 ---
 
-## Scene 4 · Verify, then publish (1:10 – 1:35)
+## Scene 4 · Verify, then publish (1:11 – 1:39)
 
 **15.** A client sends a file.
 （고객이 파일을 하나 보냅니다）
