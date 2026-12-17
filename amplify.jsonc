@@ -1,0 +1,23 @@
+{
+  // AWS Amplify Gen 3 configuration.
+  // Local: aws amplifygen3 local run      Deploy: aws amplifygen3 deploy
+  // The backend provides managed PostgreSQL, Better Auth sign-in, and a
+  // PostgREST-compatible Data API; migrations/ holds the schema and RLS.
+  "name": "cutproof",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "CutProof",
+      "emailAndPassword": {
+        "enabled": true
+      },
+      "trustedOrigins": [
+        "http://localhost:3000"
+      ]
+    }
+  }
+}

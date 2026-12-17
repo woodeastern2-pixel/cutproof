@@ -1,0 +1,33 @@
+{
+  "name": "cutproof",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CutProof \u2014 a production ledger, credit guard, and tamper-evident proof page for AI video and webtoon studios.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test tests/unit.test.mjs tests/upgrade.test.mjs",
+    "test:rls": "node --test tests/rls.test.mjs",
+    "test:schema": "node --test tests/schema.test.mjs"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-amplifygen3/db-js": "^1.0.0",
+    "@aws-amplifygen3/postgrest-js": "^1.0.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "typescript": "^5"
+  }
+}
