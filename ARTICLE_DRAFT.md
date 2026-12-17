@@ -1,13 +1,7 @@
 # CutProof: Every AI Cut, Accounted For
 
-> **Draft notes — remove this block before publishing.**
-> - [ ] Run `aws agent-toolkit add-skill --skill-name aws-amplify`, restart the agent, and capture the required screenshot/proof for the submission.
-> - [ ] Deploy with `aws amplifygen3 deploy`, add the live preview URL below, and test the sign-up flow on the deployed site.
-> - [ ] Confirm the cost section against your final Amplify plan and any later changes.
-> - [ ] Replace `[LIVE URL]` in the links at the end (the GitHub repository URL is already filled in).
-
 **Category:** `#commercial-potential`
-**Live app:** [LIVE URL] · **Code:** https://github.com/woodeastern2-pixel/cutproof
+**Live app:** https://preview-o3ht--cutproof.amplify.app · **Judge demo:** https://preview-o3ht--cutproof.amplify.app/demo · **Code:** https://github.com/woodeastern2-pixel/cutproof
 
 ---
 
@@ -54,7 +48,11 @@ The most interesting design work was deciding what is public, what is private, a
 
 ## Running cost
 
-The whole thing fits inside the Amplify **Basic (free)** plan: hosting, managed PostgreSQL, Better Auth and the Data API incur no charge there. Preflight heuristics run in the browser; the proof page's chain verification and file hashing run in the visitor's browser, so traffic to a published proof costs nothing beyond the page itself. The optional model enrichment is the only usage-based line item, and it is off by default.
+CutProof runs on Amplify's free **Basic** plan, the plan an AWS account starts on: $0 a month, no overage billing, no per-seat charge. That one plan covers hosting, the managed PostgreSQL database, Better Auth sign-in and the Data API, and its monthly allowances — 5 vCPU-hours of compute including builds, 100 BCU-hours of backend compute per backend, 1 GB of database storage per branch, 1 million requests and 100 GB of transfer — are far more than a project this size uses. If an allowance ever runs out, the resource pauses until the next month rather than billing me, so the ceiling is known before any traffic arrives. Nothing here leans on a promotional credit: the AWS new-account offer of six months and up to $200 in credits is a separate signup promotion that not every account qualifies for, and CutProof does not assume it.
+
+Preflight heuristics run in the browser; the proof page's chain verification and file hashing run in the visitor's browser, so traffic to a published proof costs nothing beyond the page itself, and the judge demo needs no backend at all. The optional model enrichment is the only usage-based line item, and it is off by default: without a key it returns the local heuristic report and says so.
+
+One honest operating detail: on the free plan Amplify pauses a backend that has had no traffic for seven days, and a request does not wake it — `aws amplifygen3 backend resume` does, in a few minutes, with the data intact.
 
 On the production side, the numbers are the studio's own: 24 credits per 12-second 480p Seedance cut at $6.60 per 100 credits — about $1.58 a shot. A four-cut 48-second episode is roughly $6.30 of generation. One accidental duplicate burned 74 credits, over $4.80, in a single click. That is the unit economics: the guard pays for itself the first time someone is impatient.
 
@@ -66,5 +64,6 @@ Agencies feel this more sharply: they bill per project, manage several models, h
 
 ## Links
 
-- Live app: [LIVE URL]
+- Live app: https://preview-o3ht--cutproof.amplify.app
+- Judge demo (no sign-in): https://preview-o3ht--cutproof.amplify.app/demo
 - Code: https://github.com/woodeastern2-pixel/cutproof
