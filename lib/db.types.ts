@@ -2,7 +2,8 @@
 // In a running Amplify local stack these can be regenerated with:
 //   aws amplifygen3 local gen-types --output-file lib/db.types.ts
 // This hand-maintained copy mirrors migrations/20261217093000_create_cutproof_schema.sql
-// plus migrations/20261217120000_cutproof_media_and_reviews.sql so the app also
+// plus migrations/20261217120000_cutproof_media_and_reviews.sql and
+// migrations/20261217140000_cutproof_s3_and_generation.sql so the app also
 // builds without Docker or an AWS account.
 
 export type Json =
@@ -104,6 +105,7 @@ export type Database = {
           defect_note: string
           duration_sec: number
           fingerprint: string
+          generation_provider: string
           id: number
           include_in_proof: boolean
           media_filename: string
@@ -131,6 +133,7 @@ export type Database = {
           defect_note?: string
           duration_sec: number
           fingerprint: string
+          generation_provider?: string
           id?: never
           include_in_proof?: boolean
           media_filename?: string
@@ -158,6 +161,7 @@ export type Database = {
           defect_note?: string
           duration_sec?: number
           fingerprint?: string
+          generation_provider?: string
           id?: never
           include_in_proof?: boolean
           media_filename?: string
@@ -249,6 +253,57 @@ export type Database = {
           prompt?: string
           ref_label?: string
           seed_label?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cut_generation: {
+        Row: {
+          created_at: string
+          cut_id: number
+          error_code: string
+          error_note: string
+          finished_at: string | null
+          job_id: string
+          model_id: string
+          output_sha256: string | null
+          owner_id: string
+          project_id: number
+          provider: string
+          started_at: string
+          storage_key: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          cut_id: number
+          error_code?: string
+          error_note?: string
+          finished_at?: string | null
+          job_id?: string
+          model_id?: string
+          output_sha256?: string | null
+          owner_id?: string
+          project_id: number
+          provider: string
+          started_at?: string
+          storage_key?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          cut_id?: number
+          error_code?: string
+          error_note?: string
+          finished_at?: string | null
+          job_id?: string
+          model_id?: string
+          output_sha256?: string | null
+          owner_id?: string
+          project_id?: number
+          provider?: string
+          started_at?: string
+          storage_key?: string
           updated_at?: string
         }
         Relationships: []

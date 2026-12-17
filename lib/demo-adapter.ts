@@ -40,7 +40,12 @@ import {
   type ReviewInput,
   type StudioApi,
   type StudioUser,
+  type CutGeneration,
+  type GenerationProviderId,
+  type GenerationRunInput,
+  type GenerationRunResult,
 } from './types'
+import { generationNote, pickSampleAsset } from './generation-meta'
 
 /**
  * Browser-local studio used in two shapes:
@@ -90,6 +95,7 @@ function nextTimestamp(after?: string): string {
 }
 
 const MEDIA_EMPTY = {
+  generation_provider: '' as GenerationProviderId,
   media_sha256: null,
   media_filename: '',
   media_size_bytes: 0,
@@ -114,6 +120,7 @@ function cutPayload(cut: Cut): ProofEventPayload {
   const payload: ProofEventPayload = {
     cut_no: cut.cut_no,
     model: cut.model,
+    ...(cut.generation_provider ? { generation_provider: cut.generation_provider } : {}),
     resolution: cut.resolution,
     duration_sec: cut.duration_sec,
     credit_cost: cut.credit_cost,
@@ -131,12 +138,16 @@ function cutPayload(cut: Cut): ProofEventPayload {
   return payload
 }
 
-function statusEventType(status: CutStatus): EventType {
+function statusEventType(
+  status: CutStatus,
+  previousStatus?: CutStatus,
+  provider?: GenerationProviderId,
+): EventType {
   switch (status) {
     case 'generating':
       return 'generation.started'
     case 'review':
-      return 'cut.review_ready'
+      return previousStatus === 'generating' && provider ? 'generation.completed' : 'cut.review_ready'
     case 'approved':
       return 'cut.approved'
     case 'defect':
@@ -337,7 +348,7 @@ function createLocalApi(config: {
         )
         createdCuts.push(cut)
         if (spec.finalStatus !== 'draft') {
-          await localApi.startGeneration(cut.id)
+          await localApi.startGeneration(cut.id, { provider: 'demo' })
           await localApi.setCutStatus(cut.id, 'review')
           if (spec.finalStatus === 'approved') {
             await localApi.setCutStatus(cut.id, 'approved')
@@ -646,6 +657,7 @@ function createLocalApi(config: {
         fingerprint,
         include_in_proof: input.include_in_proof,
         defect_note: '',
+        generation_provider: '',
         ...mediaColumns(input.media),
         created_at: now,
         updated_at: now,
@@ -776,7 +788,7 @@ function createLocalApi(config: {
       saveDb(db)
     },
 
-    async startGeneration(cutId: number) {
+    async startGeneration(cutId: number, options?: { provider?: GenerationProviderId; modelId?: string }) {
       const lockKey = `${storageKey}:${cutId}`
       if (generationLocks.has(lockKey)) {
         throw new StudioError(
@@ -824,6 +836,7 @@ function createLocalApi(config: {
         cut.billed_credits += cut.credit_cost
         cut.attempt_count += 1
         cut.defect_note = ''
+        cut.generation_provider = (options?.provider ?? 'demo') as GenerationProviderId
         cut.updated_at = new Date().toISOString()
         await appendEvent(db, {
           project_id: cut.project_id,
@@ -843,6 +856,121 @@ function createLocalApi(config: {
       }
     },
 
+    /**
+     * Sandbox generation: deterministic, instant, free.
+     *
+     * The same flow as the live route — the cut is already in `generating`
+     * (credits committed by startGeneration), the asset is chosen from the cut
+     * number, its real SHA-256 is attached, and the chain gets `media.attached`
+     * followed by `generation.completed` before the cut lands in `review`.
+     */
+    async runGeneration(cutId: number, input: GenerationRunInput): Promise<GenerationRunResult> {
+      const db = loadDb()
+      const user = requireSession(db)
+      const cut = findCut(db, cutId)
+      if (cut.status !== 'generating') {
+        throw new StudioError(
+          'INVALID_STATE',
+          cut.status === 'draft'
+            ? 'Start the generation first — the credit lock must commit before any asset is attached.'
+            : `This cut is ${cut.status}, so no generation was started.`,
+        )
+      }
+      if (input.provider !== 'demo') {
+        throw new StudioError(
+          'INVALID_STATE',
+          'The browser sandbox can only simulate. Connect the Amplify backend to call Bedrock or your own key.',
+        )
+      }
+      const project = findProject(db, cut.project_id)
+      const asset = pickSampleAsset(cut.cut_no, project.aspect_ratio)
+      const previousStatus = cut.status
+      cut.media_sha256 = asset.sha256
+      cut.media_filename = asset.filename
+      cut.media_size_bytes = asset.size_bytes
+      cut.media_mime_type = asset.mime_type
+      cut.media_storage_key = asset.storage_key
+      cut.media_preview = ''
+      cut.generation_provider = 'demo'
+      cut.updated_at = new Date().toISOString()
+
+      await appendEvent(db, {
+        project_id: cut.project_id,
+        owner_id: user.id,
+        cut_id: cut.id,
+        event_type: 'media.attached',
+        payload: {
+          ...cutPayload(cut),
+          previous_status: previousStatus,
+          attempt_count: cut.attempt_count,
+        },
+      })
+
+      cut.status = 'review'
+      cut.updated_at = new Date().toISOString()
+      await appendEvent(db, {
+        project_id: cut.project_id,
+        owner_id: user.id,
+        cut_id: cut.id,
+        event_type: 'generation.completed',
+        payload: {
+          ...cutPayload(cut),
+          previous_status: previousStatus,
+          attempt_count: cut.attempt_count,
+        },
+      })
+      saveDb(db)
+
+      return {
+        provider: 'demo',
+        storage: 'local',
+        simulated: true,
+        note: generationNote({ provider: 'demo', simulated: true }),
+        sha256: asset.sha256,
+        filename: asset.filename,
+        mimeType: asset.mime_type,
+        sizeBytes: asset.size_bytes,
+        storageKey: asset.storage_key,
+        downloadUrl: asset.storage_key,
+        jobId: `demo-${asset.sha256.slice(0, 24)}`,
+        modelId: 'cutproof-sandbox-asset',
+      }
+    },
+
+    async loadGeneration(cutId: number): Promise<CutGeneration | null> {
+      const db = loadDb()
+      requireSession(db)
+      const cut = db.cuts.find((row) => row.id === cutId)
+      if (!cut) return null
+      const provider = (cut.generation_provider || 'demo') as CutGeneration['provider']
+      return {
+        cut_id: cut.id,
+        project_id: cut.project_id,
+        owner_id: cut.owner_id,
+        provider,
+        model_id: 'cutproof-sandbox-asset',
+        job_id: cut.media_sha256 ? `demo-${cut.media_sha256.slice(0, 24)}` : '',
+        output_sha256: cut.media_sha256,
+        storage_key: cut.media_storage_key,
+        started_at: cut.updated_at,
+        finished_at: cut.status === 'generating' ? null : cut.updated_at,
+        error_code: '',
+        error_note: '',
+      }
+    },
+
+    async getAuthToken() {
+      return null
+    },
+
+    async uploadOriginal(_projectId: number, attachment: CutMediaInput) {
+      return {
+        attachment,
+        storage: 'local' as const,
+        reason: 'Browser workspace: the digest is recorded, the bytes stay in this tab.',
+      }
+    },
+
     async setCutStatus(cutId: number, status: CutStatus, defectNote?: string) {
       const db = loadDb()
       const user = requireSession(db)
@@ -859,7 +987,7 @@ function createLocalApi(config: {
         project_id: cut.project_id,
         owner_id: user.id,
         cut_id: cut.id,
-        event_type: statusEventType(status),
+        event_type: statusEventType(status, previousStatus, cut.generation_provider),
         payload: {
           ...cutPayload(cut),
           previous_status: previousStatus,

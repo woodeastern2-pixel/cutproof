@@ -24,6 +24,8 @@ export type EventType =
   | 'cut.updated'
   | 'cut.deleted'
   | 'generation.started'
+  | 'generation.completed'
+  | 'generation.failed'
   | 'cut.review_ready'
   | 'cut.approved'
   | 'cut.defect_flagged'
@@ -72,6 +74,19 @@ export type MediaColumns = {
   media_preview: string
 }
 
+/**
+ * Where the delivered file came from. '' means the cut was recorded before this
+ * column existed or the file was attached by hand.
+ */
+export type GenerationProviderId =
+  | ''
+  | 'bedrock'
+  | 'byok-openai'
+  | 'byok-fal'
+  | 'byok-webhook'
+  | 'demo'
+  | 'manual'
+
 export type Cut = MediaColumns & {
   id: number
   project_id: number
@@ -90,8 +105,49 @@ export type Cut = MediaColumns & {
   fingerprint: string
   include_in_proof: boolean
   defect_note: string
+  generation_provider: GenerationProviderId
   created_at: string
   updated_at: string
+}
+
+/** Owner-only record of one generation run. Never publicly readable. */
+export type CutGeneration = {
+  cut_id: number
+  project_id: number
+  owner_id: string
+  provider: Exclude<GenerationProviderId, ''>
+  model_id: string
+  job_id: string
+  output_sha256: string | null
+  storage_key: string
+  started_at: string
+  finished_at: string | null
+  error_code: string
+  error_note: string
+}
+
+export type GenerationRunInput = {
+  provider: Exclude<GenerationProviderId, '' | 'manual'>
+  /** BYOK only. Held in memory in the browser, sent per request, never stored. */
+  apiKey?: string
+  webhookUrl?: string
+  falModel?: string
+  seed?: number
+}
+
+export type GenerationRunResult = {
+  provider: Exclude<GenerationProviderId, '' | 'manual'>
+  storage: 's3' | 'local'
+  simulated: boolean
+  note: string
+  sha256: string
+  filename: string
+  mimeType: string
+  sizeBytes: number
+  storageKey: string
+  downloadUrl: string | null
+  jobId: string
+  modelId: string
 }
 
 export type ReviewStatus = 'approved' | 'revision_requested'
@@ -346,7 +402,25 @@ export interface StudioApi {
   ): Promise<Cut>
   updateCut(cutId: number, patch: CutPatch): Promise<Cut>
   deleteCut(cutId: number): Promise<void>
-  startGeneration(cutId: number): Promise<Cut>
+  startGeneration(
+    cutId: number,
+    options?: { provider?: Exclude<GenerationProviderId, ''>; modelId?: string },
+  ): Promise<Cut>
+  /**
+   * Run the model for a cut that is already locked in `generating`. The live
+   * adapter calls /api/generate (server-side provider, S3 write, DB completion);
+   * the demo adapter simulates deterministically over the bundled sample files.
+   */
+  runGeneration(cutId: number, input: GenerationRunInput): Promise<GenerationRunResult>
+  loadGeneration(cutId: number): Promise<CutGeneration | null>
+  /** The Better Auth JWT, for route handlers. Null in the browser-local demo. */
+  getAuthToken(): Promise<string | null>
+  /** Upload an original file to S3 when configured; otherwise keep the local key. */
+  uploadOriginal(
+    projectId: number,
+    attachment: CutMediaInput,
+    file: Blob,
+  ): Promise<{ attachment: CutMediaInput; storage: 's3' | 'local'; reason?: string }>
   setCutStatus(cutId: number, status: CutStatus, defectNote?: string): Promise<Cut>
   loadPublicProof(slug: string): Promise<PublicProof | null>
   submitReview(input: ReviewInput): Promise<ClientReview>

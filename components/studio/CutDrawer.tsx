@@ -4,13 +4,13 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   IconAlert,
   IconCheck,
-  IconFilm,
   IconShield,
   IconSparkles,
   IconWallet,
   IconX,
 } from '@/components/Icons'
 import { CopyButton, CutArt, StatusPill } from '@/components/studio/ui'
+import { GenerationControls } from '@/components/studio/GenerationControls'
 import { MediaDropzone } from '@/components/studio/MediaDropzone'
 import { findDuplicateHits, sumBilled } from '@/lib/domain'
 import {
@@ -23,10 +23,12 @@ import { formatDateTime, userFacingError } from '@/lib/format'
 import { shortHash } from '@/lib/hash'
 import { safePreviewSrc, safeStorageSrc } from '@/lib/media'
 import type { MediaAttachment } from '@/lib/media'
+import { getGenerationProvider } from '@/lib/generation-meta'
 import type {
   CutPatch,
   CutStatus,
   CutWithPrivate,
+  GenerationRunInput,
   ProjectDetail,
 } from '@/lib/types'
 
@@ -34,10 +36,13 @@ type DrawerProps = {
   cut: CutWithPrivate | null
   detail: ProjectDetail
   onClose: () => void
-  onStartGeneration: (cutId: number) => Promise<void>
+  onStartGeneration: (cutId: number, provider?: string) => Promise<void>
+  onRunGeneration: (cutId: number, input: GenerationRunInput) => Promise<void>
+  onUploadMedia: (attachment: MediaAttachment, file: Blob) => Promise<MediaAttachment>
   onSetStatus: (cutId: number, status: CutStatus, defectNote?: string) => Promise<void>
   onUpdateCut: (cutId: number, patch: CutPatch) => Promise<void>
   onDeleteCut: (cutId: number) => Promise<void>
+  sandbox?: boolean
 }
 
 export function CutDrawer({
@@ -45,9 +50,12 @@ export function CutDrawer({
   detail,
   onClose,
   onStartGeneration,
+  onRunGeneration,
+  onUploadMedia,
   onSetStatus,
   onUpdateCut,
   onDeleteCut,
+  sandbox = false,
 }: DrawerProps) {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -207,19 +215,24 @@ export function CutDrawer({
                     </div>
                   </div>
                 )}
+                <GenerationControls
+                  sandbox={sandbox}
+                  busy={busy === 'generate' || busy === 'start'}
+                  creditCost={cut.credit_cost}
+                  disabled={isDuplicateBlocked || budgetShort}
+                  onRun={(input) => run('generate', () => onRunGeneration(cut.id, input))}
+                />
                 <button
                   type="button"
-                  className="btn btn-primary btn-wide"
+                  className="link-btn action-alt"
                   disabled={Boolean(busy) || isDuplicateBlocked || budgetShort}
-                  onClick={() => run('start', () => onStartGeneration(cut.id))}
+                  onClick={() => run('start', () => onStartGeneration(cut.id, 'manual'))}
                 >
-                  <IconFilm width={17} height={17} />
-                  {busy === 'start'
-                    ? 'Starting…'
-                    : `Start generation · ${cut.credit_cost} cr`}
+                  {busy === 'start' ? 'Locking…' : 'Or lock the credit and attach a file by hand'}
                 </button>
                 <p className="micro-copy action-note">
-                  Guard: a second click cannot start this cut twice. Credits are charged once.
+                  Guard: the credit lock is one conditional update, so a second click cannot start or
+                  charge this cut twice.
                 </p>
               </>
             )}
@@ -234,7 +247,9 @@ export function CutDrawer({
                     <strong>Generation in flight</strong>
                     <p>
                       {cut.attempt_count} attempt{cut.attempt_count === 1 ? '' : 's'} ·{' '}
-                      {cut.billed_credits} credits committed. A repeat start is blocked by status.
+                      {cut.billed_credits} credits committed ·{' '}
+                      {getGenerationProvider(cut.generation_provider)?.shortLabel ?? 'no provider yet'}.
+                      A repeat start is blocked by status.
                     </p>
                   </div>
                 </div>
@@ -389,14 +404,20 @@ export function CutDrawer({
                     </div>
                   </div>
                 )}
+                <GenerationControls
+                  sandbox={sandbox}
+                  busy={busy === 'generate' || busy === 'retry'}
+                  creditCost={cut.credit_cost}
+                  disabled={isDuplicateBlocked || budgetShort}
+                  onRun={(input) => run('generate', () => onRunGeneration(cut.id, input))}
+                />
                 <button
                   type="button"
-                  className="btn btn-primary btn-wide"
+                  className="link-btn action-alt"
                   disabled={Boolean(busy) || isDuplicateBlocked || budgetShort}
-                  onClick={() => run('retry', () => onStartGeneration(cut.id))}
+                  onClick={() => run('retry', () => onStartGeneration(cut.id, 'manual'))}
                 >
-                  <IconFilm width={17} height={17} />
-                  {busy === 'retry' ? 'Starting…' : `Retry generation · ${cut.credit_cost} cr`}
+                  {busy === 'retry' ? 'Locking…' : 'Or lock the credit and attach a file by hand'}
                 </button>
                 <p className="micro-copy action-note">
                   A retry is a new paid attempt. Attempts so far: {cut.attempt_count}.
@@ -444,6 +465,7 @@ export function CutDrawer({
             </div>
             <MediaDropzone
               media={cutMedia}
+              onUpload={onUploadMedia}
               onChange={(next: MediaAttachment | null) =>
                 void run('media', () => onUpdateCut(cut.id, { media: next }))
               }
@@ -465,6 +487,12 @@ export function CutDrawer({
               <span className="micro-copy">Prompt SHA-256</span>
               <code className="mono">{shortHash(cut.prompt_hash, 24)}</code>
               <CopyButton text={cut.prompt_hash} label="Copy full" compact />
+            </div>
+            <div className="provenance-row">
+              <span className="micro-copy">Generated by</span>
+              <code className="mono">
+                {getGenerationProvider(cut.generation_provider)?.label ?? 'Not recorded'}
+              </code>
             </div>
             <dl className="meta-grid">
               <div>

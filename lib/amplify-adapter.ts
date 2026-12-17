@@ -15,6 +15,11 @@ import { SAMPLE_PROJECTS } from './sample-data'
 import {
   StudioError,
   type CreateProjectInput,
+  type CutGeneration,
+  type GenerationProviderId,
+  type GenerationRunInput,
+  type GenerationRunResult,
+  type CutMediaInput,
   type Cut,
   type CutInput,
   type CutPatch,
@@ -427,7 +432,7 @@ export const amplifyApi: StudioApi = {
         )
         createdCuts.push(cut)
         if (spec.finalStatus !== 'draft') {
-          await amplifyApi.startGeneration(cut.id)
+          await amplifyApi.startGeneration(cut.id, { provider: 'demo' })
           await amplifyApi.setCutStatus(cut.id, 'review')
           if (spec.finalStatus === 'approved') {
             await amplifyApi.setCutStatus(cut.id, 'approved')
@@ -506,6 +511,7 @@ export const amplifyApi: StudioApi = {
         include_in_proof: input.include_in_proof,
         ...(input.media
           ? {
+              generation_provider: 'manual',
               media_sha256: input.media.sha256,
               media_filename: input.media.filename,
               media_size_bytes: input.media.size_bytes,
@@ -583,6 +589,7 @@ export const amplifyApi: StudioApi = {
     if (patch.defect_note !== undefined) updateCut.defect_note = patch.defect_note
     if (patch.credit_cost !== undefined) updateCut.credit_cost = patch.credit_cost
     if (patch.media !== undefined) {
+      updateCut.generation_provider = patch.media ? 'manual' : ''
       updateCut.media_sha256 = patch.media?.sha256 ?? null
       updateCut.media_filename = patch.media?.filename ?? ''
       updateCut.media_size_bytes = patch.media?.size_bytes ?? 0
@@ -653,7 +660,7 @@ export const amplifyApi: StudioApi = {
     if (!rows || rows.length === 0) throw new StudioError('NOT_FOUND', 'Cut not found.')
   },
 
-  async startGeneration(cutId: number) {
+  async startGeneration(cutId: number, options?: { provider?: GenerationProviderId; modelId?: string }) {
     const user = await currentUser()
     const client = getAmplifyClient()
     const cutRes = await client.from('cuts').select('*').eq('id', cutId).eq('owner_id', user.id).maybeSingle()
@@ -707,6 +714,7 @@ export const amplifyApi: StudioApi = {
 
     // Conditional update is the idempotency guard: only the first request that
     // still sees status = draft/defect can move the cut to generating.
+    const provider = options?.provider ?? ''
     const updateRes = await client
       .from('cuts')
       .update({
@@ -714,6 +722,7 @@ export const amplifyApi: StudioApi = {
         billed_credits: cut.billed_credits + cut.credit_cost,
         attempt_count: cut.attempt_count + 1,
         defect_note: '',
+        ...(provider ? { generation_provider: provider } : {}),
       })
       .eq('id', cutId)
       .eq('status', cut.status)
@@ -725,7 +734,187 @@ export const amplifyApi: StudioApi = {
         'This cut was already started or changed by another request. Nothing was charged twice. Refresh to see the latest status.',
       )
     }
+
+    // Owner-only run record. Best effort: a failure here never undoes the
+    // credit lock, so the run still completes and the record can be filled in
+    // by the completion step.
+    if (provider) {
+      try {
+        await client.from('cut_generation').insert({
+          cut_id: cutId,
+          project_id: cut.project_id,
+          provider,
+          model_id: options?.modelId ?? '',
+          started_at: new Date().toISOString(),
+        })
+      } catch {
+        // ignore: the completion update will insert it if missing
+      }
+    }
     return rows[0]
+  },
+
+  async getAuthToken() {
+    try {
+      const { data } = await getAmplifyClient().auth.getSession()
+      return data.session?.access_token ?? null
+    } catch {
+      return null
+    }
+  },
+
+  /**
+   * Ask the server to run the model. The server re-reads the cut as this user
+   * (bearer token + RLS), refuses anything not in `generating`, stores the
+   * output in S3 when configured, and writes media + provider + review in one
+   * update so the chain gets media.attached and generation.completed.
+   */
+  async runGeneration(cutId: number, input: GenerationRunInput): Promise<GenerationRunResult> {
+    const token = await amplifyApi.getAuthToken()
+    if (!token) throw new StudioError('AUTH', 'Sign in again to run a generation.')
+    const response = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        cutId,
+        provider: input.provider,
+        ...(input.apiKey ? { apiKey: input.apiKey } : {}),
+        ...(input.webhookUrl ? { webhookUrl: input.webhookUrl } : {}),
+        ...(input.falModel ? { falModel: input.falModel } : {}),
+        ...(typeof input.seed === 'number' ? { seed: input.seed } : {}),
+      }),
+    })
+    const data = (await response.json().catch(() => ({}))) as {
+      error?: string
+      code?: string
+      provider?: string
+      storage?: 's3' | 'local'
+      simulated?: boolean
+      note?: string
+      jobId?: string
+      modelId?: string
+      media?: {
+        media_sha256: string
+        media_filename: string
+        media_size_bytes: number
+        media_mime_type: string
+        media_storage_key: string
+        download_url?: string | null
+      }
+    }
+    if (!response.ok || !data.media) {
+      const code = data.code
+      const message = data.error ?? 'The generation did not run.'
+      if (code === 'INVALID_STATE') throw new StudioError('INVALID_STATE', message)
+      if (code === 'NOT_FOUND') throw new StudioError('NOT_FOUND', message)
+      if (code === 'AUTH') throw new StudioError('AUTH', message)
+      if (code === 'INVALID_INPUT') throw new StudioError('VALIDATION', message)
+      if (code === 'CONFLICT') throw new StudioError('CONFLICT', message)
+      throw new StudioError('UNKNOWN', message)
+    }
+    return {
+      provider: (data.provider ?? input.provider) as GenerationRunResult['provider'],
+      storage: data.storage ?? 'local',
+      simulated: Boolean(data.simulated),
+      note: data.note ?? '',
+      sha256: data.media.media_sha256,
+      filename: data.media.media_filename,
+      mimeType: data.media.media_mime_type,
+      sizeBytes: data.media.media_size_bytes,
+      storageKey: data.media.media_storage_key,
+      downloadUrl: data.media.download_url ?? null,
+      jobId: data.jobId ?? '',
+      modelId: data.modelId ?? '',
+    }
+  },
+
+  async loadGeneration(cutId: number): Promise<CutGeneration | null> {
+    await currentUser()
+    const client = getAmplifyClient()
+    const result = await client.from('cut_generation').select('*').eq('cut_id', cutId).maybeSingle()
+    if (result.error) return null
+    return (result.data as CutGeneration | null) ?? null
+  },
+
+  /**
+   * Upload an original file to S3 through a presigned PUT. The server checks the
+   * project is ours before minting the URL; with no bucket configured it says so
+   * and the browser keeps its `local://` key.
+   */
+  async uploadOriginal(projectId: number, attachment: CutMediaInput, file: Blob) {
+    const token = await amplifyApi.getAuthToken()
+    if (!token) {
+      return { attachment, storage: 'local' as const, reason: 'Sign in again to upload the original file.' }
+    }
+    let payload: {
+      mode?: string
+      key?: string
+      uploadUrl?: string
+      headers?: Record<string, string>
+      reason?: string
+      error?: string
+    }
+    try {
+      const response = await fetch('/api/media/upload-url', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          projectId,
+          sha256: attachment.sha256,
+          filename: attachment.filename,
+          mime_type: attachment.mime_type,
+          size_bytes: attachment.size_bytes,
+        }),
+      })
+      payload = (await response.json()) as typeof payload
+      if (!response.ok) {
+        return {
+          attachment,
+          storage: 'local' as const,
+          reason: payload.error ?? 'Storage refused the upload; the digest is still recorded.',
+        }
+      }
+    } catch {
+      return {
+        attachment,
+        storage: 'local' as const,
+        reason: 'Could not reach the upload service; the digest is still recorded.',
+      }
+    }
+
+    if ((payload.mode !== 's3' && !payload.uploadUrl) || !payload.key || !payload.uploadUrl) {
+      return {
+        attachment,
+        storage: 'local' as const,
+        reason: payload.reason ?? 'S3 is not configured on this deployment.',
+      }
+    }
+
+    try {
+      const put = await fetch(payload.uploadUrl, {
+        method: 'PUT',
+        headers: payload.headers ?? { 'content-type': attachment.mime_type },
+        body: file,
+      })
+      if (!put.ok) {
+        return {
+          attachment,
+          storage: 'local' as const,
+          reason: `S3 rejected the upload (${put.status}); the digest is still recorded.`,
+        }
+      }
+    } catch {
+      return {
+        attachment,
+        storage: 'local' as const,
+        reason: 'The upload was interrupted; the digest is still recorded.',
+      }
+    }
+
+    return {
+      attachment: { ...attachment, storage_key: payload.key },
+      storage: 's3' as const,
+    }
   },
 
   async setCutStatus(cutId: number, status: CutStatus, defectNote?: string) {
@@ -770,7 +959,7 @@ export const amplifyApi: StudioApi = {
     const [cutsRes, eventsRes, reviewsRes] = await Promise.all([
       client
         .from('cuts')
-        .select('id, project_id, owner_id, cut_no, title, model, resolution, duration_sec, credit_cost, billed_credits, attempt_count, status, prompt_excerpt, prompt_hash, fingerprint, include_in_proof, defect_note, media_sha256, media_filename, media_size_bytes, media_mime_type, media_storage_key, media_preview, created_at, updated_at')
+        .select('id, project_id, owner_id, cut_no, title, model, resolution, duration_sec, credit_cost, billed_credits, attempt_count, status, prompt_excerpt, prompt_hash, fingerprint, include_in_proof, defect_note, generation_provider, media_sha256, media_filename, media_size_bytes, media_mime_type, media_storage_key, media_preview, created_at, updated_at')
         .eq('project_id', project.id)
         .eq('include_in_proof', true)
         .order('cut_no', { ascending: true }),

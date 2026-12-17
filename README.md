@@ -4,7 +4,7 @@
 
 CutProof is a production ledger, credit guard, and tamper-evident proof page for solo AI video / webtoon studios and small commercial AI content agencies. It turns scattered prompts, seeds, model settings, credit spend, review status, delivered files, and client approvals into one calm production board — then publishes a read-only proof page that anyone can verify and a signed provenance certificate a client can file.
 
-Built on **Next.js 16 + AWS Amplify Gen 3** (managed PostgreSQL, Better Auth sign-in, and a PostgREST-compatible Data API) with **row-level security**, **database triggers**, a **SHA-256 hash chain**, and **real file fingerprinting in the browser**.
+Built on **Next.js 16 + AWS Amplify Gen 3** (managed PostgreSQL, Better Auth sign-in, and a PostgREST-compatible Data API) with **row-level security**, **database triggers**, a **SHA-256 hash chain**, **real file fingerprinting in the browser**, **original-file storage in Amazon S3**, and **real generation runs** on **Amazon Bedrock** (`amazon.nova-canvas-v1:0`) or the studio's own API key (OpenAI Images, Fal.ai, or a custom webhook).
 
 ![CutProof judge sandbox](docs/screenshots/12-judge-demo-studio.png)
 
@@ -18,7 +18,8 @@ Open `/` and press **Launch Interactive Demo (No Sign-in)**. It opens a fully in
 
 | What a judge can test | Where |
 |---|---|
-| Real SHA-256 file hashing | Drop a frame on any cut's *Delivered media* box, or download `/demo/ep08-cut-02.png` and verify it on the proof page |
+| Run AI generation end to end | Open any draft → **Run sandbox generation**: credits are locked first, the file is hashed and chained, and the cut lands *In review* — reopening it offers no second paid run |
+| Real SHA-256 file hashing | Drop a frame on any cut's *Delivered media* box, or press **Download original file** on the proof page and drop that file back into **Verify media file** |
 | Duplicate-click / duplicate-prompt guard | Cut 04 is a draft that duplicates Cut 02 — *Start generation* is disabled. Pasting Cut 02's prompt into **New cut** blocks *Add cut* too |
 | Prompt preflight | **New cut** → type a prompt: duplicate similarity, missing aspect ratio/duration, character lock, camera jump, physics risk |
 | Hard-cap cost guard | Switch the new cut to 1080p (60 cr against 48 cr left) — the run is refused before spend |
@@ -43,12 +44,13 @@ The sandbox stores everything in `localStorage` under `cutproof.sandbox.v1`, sep
    - continuity risks: missing aspect ratio, missing/contradictory duration, missing character or wardrobe lock, hard camera moves (“jump cut”, “whip pan”), physics traps (hands, props, liquids, mouths, mirrors) without a negative guard, short prompts, missing seed;
    - the hard-cap quote in the same panel.
    Optional server-side enrichment (`app/api/preflight/route.ts`) adds model findings when `OPENAI_API_KEY` or `PREFLIGHT_LLM_URL` is configured; without a key it returns the heuristic report and says so.
-7. **Real media fingerprinting** — drop a `.png`, `.jpg`, `.webp` or `.mp4` on a cut and the browser hashes it with `crypto.subtle.digest('SHA-256')`, renders a bounded thumbnail, and records `media_sha256`, `media_filename`, `media_size_bytes`, `media_mime_type`, `media_storage_key` and the preview on the cut. Attaching or replacing a file appends a `media.attached` event carrying the digest to the hash chain.
-8. **Public proof page** (`/proof/<slug>`) — title, public summary, included cuts, AI usage by model, credit totals, the delivered-file digest per cut, client sign-offs, and a SHA-256 chain of custody that the page recomputes in the browser.
-9. **Verify media file** — a dropzone on the proof page re-hashes any file a client or contest organiser drops and tells them whether it is *exactly* the asset recorded on a cut, with both digests side by side. The file is never uploaded.
-10. **Client review & sign-off** — reviewers record a name, organisation, decision (Approved / Revision requested), optional cut, and comment. Sign-offs are append-only, open without an account on published proofs only, and enter the same hash chain as production events.
-11. **AI disclosure & provenance certificate** — a print-to-PDF certificate view and a downloadable JSON manifest carrying the full chain, every cut's model/credits/media digest, the sign-off history, and the AI-use statement, sealed with its own SHA-256.
-12. **Database-enforced integrity** — triggers validate status transitions, require exactly one attempt's credit cost when entering `generating`, lock billing fields at all other times, resolve review ownership, and append hash-chained proof events. Clients have `SELECT` only on `proof_events`.
+7. **Real media fingerprinting and original-file storage** — drop a `.png`, `.jpg`, `.webp` or `.mp4` on a cut and the browser hashes it with `crypto.subtle.digest('SHA-256')`, renders a bounded thumbnail, and records `media_sha256`, `media_filename`, `media_size_bytes`, `media_mime_type`, `media_storage_key` and the preview on the cut. When `CUTPROOF_S3_BUCKET` is configured the same bytes are PUT to S3 through a short-lived presigned URL issued only to the signed-in owner, under a content-addressed key `cutproof/media/<project>/<sha256>/<name>`. Attaching or replacing a file appends a `media.attached` event carrying the digest to the hash chain.
+8. **Run AI generation** (`/api/generate`) — the button runs a real model call, in this order: the credit lock (`draft → generating`, one conditional update) happens **before** any provider is called, then the server re-reads that cut as the signed-in user (bearer JWT + RLS), calls the provider, hashes the output, stores it in S3, and writes media + provider + `in review` in a single update that the trigger turns into `media.attached` + `generation.completed`. Providers: **AWS Bedrock** (Nova Canvas, server IAM role), **BYOK OpenAI `gpt-image-1`**, **BYOK Fal.ai**, **custom webhook**, and a **sandbox simulation** that runs the whole path for free on the bundled sample frames. BYOK keys are sent per request and never written to the database, the chain, or the logs.
+9. **Public proof page** (`/proof/<slug>`) — title, public summary, included cuts, AI usage by model and engine, credit totals, the delivered-file digest per cut, a **Download original file** button per cut (presigned S3 GET, or the bundled sample in `/demo`), client sign-offs, and a SHA-256 chain of custody that the page recomputes in the browser.
+10. **Verify media file** — a dropzone on the proof page re-hashes any file a client or contest organiser drops and tells them whether it is *exactly* the asset recorded on a cut, with both digests side by side. The file is never uploaded.
+11. **Client review & sign-off** — reviewers record a name, organisation, decision (Approved / Revision requested), optional cut, and comment. Sign-offs are append-only, open without an account on published proofs only, and enter the same hash chain as production events.
+12. **AI disclosure & provenance certificate** — a print-to-PDF certificate view and a downloadable JSON manifest carrying the full chain, every cut's model/credits/media digest, the sign-off history, and the AI-use statement, sealed with its own SHA-256.
+13. **Database-enforced integrity** — triggers validate status transitions, require exactly one attempt's credit cost when entering `generating`, lock billing fields at all other times, resolve review ownership, and append hash-chained proof events. Clients have `SELECT` only on `proof_events`.
 
 ### The real problem behind it
 
@@ -67,18 +69,30 @@ Browser (Next.js 16 App Router, React 19)
 │                         │
 │                         ▼
 │            PostgreSQL 17 (Amplify Gen 3 backend)
-│              ├── projects, cuts                 public-safe columns (+ media digests)
+│              ├── projects, cuts                 public-safe columns (+ media digests, generation_provider)
 │              ├── cut_reviews                    append-only client sign-off
+│              ├── cut_generation                 owner-only run record (job id, model, object key)
 │              ├── project_private, cut_private   owner-only RLS, no anon grant
 │              ├── proof_events                   append-only SHA-256 chain
 │              └── triggers (private schema)
 │                    ├── guard_cut_transition   state machine + credit commit
 │                    ├── log_project_event      project / publish events
-│                    ├── log_cut_event          cut lifecycle + media.attached
+│                    ├── log_cut_event          cut lifecycle, media.attached,
+│                    │                           generation.completed / generation.failed
 │                    ├── set_review_owner       resolves owner from the project
 │                    ├── log_review_event       review.submitted events
 │                    ├── proof_event_chain      prev_hash + digest + SHA-256
 │                    └── touch_updated_at
+│
+├── Route handlers (Node runtime, server-only SDKs)
+│     ├── /api/generate        provider call → SHA-256 → S3 → one DB completion
+│     ├── /api/media/upload-url presigned PUT for the owner's project only
+│     ├── /api/media/download  presigned GET for media on a published proof
+│     ├── /api/media/config    which switches are on (no secrets)
+│     └── /api/preflight       optional model-assisted prompt review
+│
+├── Amazon S3 (CUTPROOF_S3_BUCKET)      originals, content-addressed keys
+├── Amazon Bedrock (Nova Canvas)        server IAM credentials
 │
 ├── Browser-side crypto (lib/media.ts)
 │     crypto.subtle.digest('SHA-256') over the dropped file + canvas thumbnail
@@ -93,6 +107,11 @@ Browser (Next.js 16 App Router, React 19)
 - `amplify.jsonc` — Amplify Gen 3 configuration (`name`, `deploy`, `backend.auth`). Gen 3 uses this file instead of a legacy `amplify.yml`.
 - `migrations/20261217093000_create_cutproof_schema.sql` — tables, indexes, grants, RLS, triggers, hash-chain functions.
 - `migrations/20261217120000_cutproof_media_and_reviews.sql` — media columns, new model ids, `media.attached` / `review.submitted` event types, `cut_reviews` table, review triggers and policies.
+- `migrations/20261217140000_cutproof_s3_and_generation.sql` — `cuts.generation_provider`, the owner-only `cut_generation` table, and `generation.completed` / `generation.failed` chain events.
+- `lib/storage.ts` / `lib/storage-mode.ts` — S3 keys, presigned upload/download, storage-mode helpers for the UI.
+- `lib/generator.ts` — provider execution (Bedrock, BYOK OpenAI/Fal/webhook, sandbox) with digest output.
+- `lib/generation-meta.ts` — the provider catalog shared by the picker, the routes, and the proof page.
+- `lib/server-data.ts` — server-side Data API client scoped to the caller's bearer JWT.
 - `lib/backend.ts` — Amplify backend client from `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY`.
 - `lib/amplify-adapter.ts` — all live queries and mutations through the SDK.
 - `lib/demo-adapter.ts` — one factory, two local studios (sample studio and judge sandbox).
@@ -102,8 +121,8 @@ Browser (Next.js 16 App Router, React 19)
 - `lib/preflight.ts` — duplicate similarity and continuity/physics heuristics.
 - `lib/certificate.ts` — manifest builder, disclosure statement, stable JSON sealing.
 - `lib/sample-media.ts` — the real digests of the four sample files shipped in `public/demo/`.
-- `app/` — `/` landing, `/demo` judge sandbox, `/studio`, `/proof/[slug]`, `/api/preflight`.
-- `tests/` — unit tests, upgrade tests, PGlite SQL/RLS/chain test, live local-backend RLS test.
+- `app/` — `/` landing, `/demo` judge sandbox, `/studio`, `/proof/[slug]`, `/api/preflight`, `/api/generate`, `/api/media/*`.
+- `tests/` — unit tests, upgrade tests, generation/storage tests, PGlite SQL/RLS/chain tests (base schema + both upgrades), live local-backend RLS test.
 
 ---
 
@@ -122,8 +141,9 @@ Key points:
 
 - Full prompts are not a column on the public-safe `cuts` table at all. An anonymous `select prompt from cuts` fails with "column does not exist"; `cut_private` has no anonymous grant.
 - The one anonymous write is a **sign-off on a published proof**: `cut_reviews` has an INSERT policy gated by `is_public AND public_slug IS NOT NULL`, no UPDATE/DELETE policy and no such grants. The studio owner is resolved by `private.set_review_owner()` from the project row — a visitor cannot choose whose review it is.
-- Delivered media is published as data, not bytes: the digest, filename, size, MIME and a thumbnail live on the public cut row (thumbnail capped at 60,000 chars). Uploaded bytes stay in the browser in this build; wired S3/Amplify Storage is the next step.
+- Delivered media is published as metadata plus a digest: the digest, filename, size, MIME, storage key and a thumbnail live on the public cut row (thumbnail capped at 60,000 chars). The bytes themselves are served only through `/api/media/download`, which mints a presigned S3 URL **only** when the key belongs to a cut included in a published proof (or to the signed-in owner). A key that is not in a public proof returns 404.
 - `media_sha256` is constrained to 64 lowercase hex characters and must be paired with a filename.
+- `cut_generation` (provider job id, model, object key, error) is owner-only: no `anon` grant and no `anon` policy, so a public proof can name the engine (`cuts.generation_provider`) but never a provider job id or ARN.
 - RLS policies use `(select auth.uid())` wrapped in a subquery for one evaluation per statement, and every owner column is indexed.
 - Cut event payloads omit cut titles and prompt text. Chain events stay opaque (`cut_no`, model, credits, status, hashes, media digest), so an excluded draft never leaks its name through the chain while the chain remains continuous.
 - All trigger functions that bypass RLS live in a `private` schema the Data API does not expose. `EXECUTE` is revoked from `PUBLIC`; the review triggers are granted to `anon` as well because a visitor sign-off fires them.
@@ -154,7 +174,15 @@ event_hash   = SHA-256_hex(digest_input)
 
 `private.proof_event_chain()` runs before every insert into `proof_events`, takes a per-project `pg_advisory_xact_lock`, computes `prev_hash` from the last event, stores `digest_input`, and hashes with PostgreSQL's `sha256()`. The proof page, the studio, and the JSON manifest all recompute every hash in the browser to display **Chain verified**.
 
-Event types: `project.created`, `proof.published`, `proof.unpublished`, `cut.created`, `cut.updated`, `cut.deleted`, `generation.started`, `cut.review_ready`, `cut.approved`, `cut.defect_flagged`, `media.attached`, `review.submitted`.
+Event types: `project.created`, `proof.published`, `proof.unpublished`, `cut.created`, `cut.updated`, `cut.deleted`, `generation.started`, `generation.completed`, `generation.failed`, `cut.review_ready`, `cut.approved`, `cut.defect_flagged`, `media.attached`, `review.submitted`.
+
+One completion update writes two events. When a run finishes, the server sets the media columns, `generation_provider` and `status = review` in a single statement; the trigger appends `media.attached` (the bytes) and then `generation.completed` (the run), so the chain reads:
+
+```text
+generation.started → media.attached → generation.completed
+```
+
+A run that fails from `generating` without a file appends `generation.failed` instead, and the cut returns to `defect` with the provider's reason — never stuck in `generating`.
 
 ---
 
@@ -174,6 +202,7 @@ normalize(prompt) | model | resolution | duration_sec | normalize(seed_label) | 
 | Prompt preflight | Adds near-duplicate detection (token + word-pair similarity) and continuity/physics findings, including the hard-cap quote. Advisory only — it never blocks a save, it informs it. |
 | `createCut` | Repeats the duplicate check against the project's cuts. Throws `DUPLICATE_BLOCKED` unless `{ allowDuplicate: true }` was chosen for a draft. |
 | `startGeneration` | Checks duplicate paid fingerprints **and** remaining project budget. Then updates with `.eq('id', cut.id).eq('status', cut.status)`; a second request or double-click matches 0 rows and returns a clear "already started" message without charging. |
+| `runGeneration` | Refuses a cut that is not already in `generating`, so the lock — and the charge — must have happened first. |
 | DB trigger | Re-validates the transition and the exact credit/attempt delta. |
 | Proof chain | Every accepted transition is appended as a hash-chained event. |
 
@@ -250,31 +279,56 @@ PREFLIGHT_LLM_URL=https://...    PREFLIGHT_LLM_API_KEY=...
 
 Without either variable the deterministic engine is used and the panel says "Heuristic engine only".
 
+### Optional: original-file storage (S3) and real generation (Bedrock)
+
+Both are off by default, and the app says so in the studio. Turn them on with environment variables on the deployment:
+
+```bash
+# Original delivered files (presigned upload + presigned download)
+CUTPROOF_S3_BUCKET=cutproof-media-042070369452-us-east-1
+CUTPROOF_S3_REGION=us-east-1          # falls back to AWS_REGION
+CUTPROOF_S3_PREFIX=cutproof           # key prefix, default "cutproof"
+
+# Real generation on the deployment's own AWS credentials
+CUTPROOF_GENERATION_PROVIDER=bedrock  # or CUTPROOF_BEDROCK_ENABLED=1
+CUTPROOF_BEDROCK_REGION=us-east-1
+CUTPROOF_BEDROCK_IMAGE_MODEL=amazon.nova-canvas-v1:0
+# CUTPROOF_FAL_MODEL=fal-ai/flux/schnell      # default for BYOK Fal
+# CUTPROOF_OPENAI_IMAGE_MODEL=gpt-image-1     # default for BYOK OpenAI
+# CUTPROOF_GENERATION_TIMEOUT_MS=120000
+```
+
+With no bucket, the studio still hashes and chains every file, keeps the digest, and labels the cut "digest recorded — the original file was not retained". With no Bedrock flag, the Bedrock option is hidden and BYOK/sandbox remain available. The browser-local judge sandbox (`/demo`) never needs either.
+
 ### Tests and checks
 
 ```bash
 npm run lint          # ESLint, clean
 npm run build         # Next.js 16 production build
-npm test              # 21 unit tests: hashing, fingerprint, pricing, guard, chain,
-                      # media digests, cost guard, preflight, manifest sealing
-npm run test:schema   # PGlite (PostgreSQL WASM): runs both migrations, RLS, triggers,
-                      # media events, anonymous review inserts, chain, cascade
+npm test              # 33 unit tests: hashing, fingerprint, pricing, guard, chain,
+                      # media digests, cost guard, preflight, manifest sealing,
+                      # S3 keys, provider catalog, BYOK calls, sandbox generation
+npm run test:schema   # PGlite (PostgreSQL WASM): runs all three migrations, RLS,
+                      # triggers, media + generation events, anonymous review
+                      # inserts, chain, cascade
 npm run test:rls      # requires `aws amplifygen3 local run` (Data API + Better Auth round trip)
 ```
 
-`test:schema` needs no Docker: it runs against PGlite, a real PostgreSQL engine compiled to WebAssembly, and verifies owner/second-user/anon permissions, private grants, public projection, chain hashing, media `media.attached` events, anonymous sign-off on a published project, refusal on a private one, append-only reviews, and cascade deletion.
+`test:schema` needs no Docker: it runs against PGlite, a real PostgreSQL engine compiled to WebAssembly, and verifies owner/second-user/anon permissions, private grants, public projection, chain hashing, media `media.attached` events, the `generation_provider` enum, the owner-only `cut_generation` table, `media.attached` + `generation.completed` ordering from one completion update, `generation.failed`, anonymous sign-off on a published project, refusal on a private one, append-only reviews, and cascade deletion.
+
+`tests/generation.test.mjs` covers the storage and generation layer without a network: content-addressed key round-trips, filename traversal rejection, download/preview URL rules, the provider catalog, Nova Canvas/OpenAI/Fal frame presets, the SSRF guard on webhooks, a mocked `gpt-image-1` call (asserting the key never appears in an error), a mocked webhook returning base64 and a file URL, and the sandbox run returning the real digest of a bundled file.
 
 `tests/upgrade.test.mjs` also re-hashes the four files in `public/demo/` and asserts they equal the digests recorded in `lib/sample-media.ts`, so the sample proof can never drift from the files it ships.
 
 ### Verified in this build
 
 - `npm run lint` — passed with no warnings/errors.
-- `npm run build` — passed (Next.js 16.4.6; routes `/`, `/demo`, `/studio`, `/proof/[slug]`, `/api/preflight`).
-- `npm test` — 21/21 passing.
-- `npm run test:schema` — 1/1 passing (both migrations + RLS + media events + review policies + chain).
-- Headless Chromium walkthrough (desktop 1440×1000 and mobile 390×844), zero console/page errors:
-  landing demo CTA → `/demo` sandbox (72/120 cr, 4 cuts, 1 duplicate risk) → duplicate drawer blocked → preflight flags an exact duplicate and disables *Add cut* → 1080p run blocked by the hard cap → 480p cut saved → PNG hashed and attached (`media.attached` in the chain) → `/proof/judge-demo` chain verified → dropped `ep08-cut-02.png` matched Cut 02 → client sign-off recorded → JSON manifest downloaded (chain valid, 4 media, 2 reviews, seal present) → print stylesheet rendered.
-- Not run here: `npm run test:rls` and real AWS deployment (no Docker, AWS CLI, or AWS credentials in the build sandbox).
+- `npm run build` — passed (Next.js 16.4.6; routes `/`, `/demo`, `/studio`, `/proof/[slug]`, `/api/preflight`, `/api/generate`, `/api/media/config|upload-url|download`).
+- `npm test` — 33/33 passing.
+- `npm run test:schema` — 2/2 passing (three migrations + RLS + media/generation events + review policies + chain).
+- Headless Chromium walkthrough (1440×1000), zero console/page errors:
+  landing → `/demo` sandbox (4 cuts, duplicate draft blocked) → new cut → **Run sandbox generation** → cut lands *In review* with `ep08-cut-02.png`, its digest and the provider shown → reopening the cut offers no second paid run → `/proof/judge-demo` chain verified (19 events) → **Download original file** returns 75,658 bytes whose SHA-256 matches the recorded digest → dropping that file into **Verify media file** answers *Match — Cut 01 “Rooftop wide — dusk”*.
+- Not run here: `npm run test:rls`, a real S3 PUT, a real Bedrock call, and an AWS deployment (no Docker, AWS CLI, or AWS credentials in the build sandbox — the Bedrock/BYOK paths are covered by mocked-fetch tests).
 
 ---
 
@@ -296,19 +350,72 @@ What `deploy` does:
 
 The app fits the Amplify **Basic (free)** plan: hosting, PostgreSQL, Better Auth, and the Data API incur no charges on that plan. The judge sandbox needs no backend at all.
 
+### AWS setup for storage and generation
+
+The app runs without any of this; each step below switches one capability on.
+
+1. **S3 bucket** (one per environment, private):
+
+   ```bash
+   aws s3api create-bucket --bucket cutproof-media-042070369452-us-east-1 \
+     --region us-east-1
+   aws s3api put-public-access-block --bucket cutproof-media-042070369452-us-east-1 \
+     --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+   aws s3api put-bucket-cors --bucket cutproof-media-042070369452-us-east-1 \
+     --cors-configuration '{"CORSRules":[{"AllowedOrigins":["https://preview-o3ht--cutproof.amplify.app","http://localhost:3000"],"AllowedMethods":["PUT","GET"],"AllowedHeaders":["*"],"ExposeHeaders":["ETag"],"MaxAgeSeconds":3600}]}'
+   ```
+
+   Then set `CUTPROOF_S3_BUCKET=cutproof-media-042070369452-us-east-1` and `CUTPROOF_S3_REGION=us-east-1` on the Amplify app.
+
+2. **IAM policy for the Amplify SSR compute role.** The route handlers use the default AWS credential chain, so the role the app runs as needs:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": ["s3:PutObject", "s3:GetObject", "s3:HeadBucket"],
+         "Resource": [
+           "arn:aws:s3:::cutproof-media-042070369452-us-east-1",
+           "arn:aws:s3:::cutproof-media-042070369452-us-east-1/*"
+         ]
+       },
+       {
+         "Effect": "Allow",
+         "Action": ["bedrock:InvokeModel"],
+         "Resource": ["arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-canvas-v1:0"]
+       }
+     ]
+   }
+   ```
+
+   Nothing is deleted by the app, and no `s3:ListBucket` is needed (only `HeadBucket` for the health probe).
+
+3. **Bedrock model access.** In the Bedrock console for `us-east-1`, open *Model access* and request **Amazon Nova Canvas**. Then set `CUTPROOF_GENERATION_PROVIDER=bedrock` (and optionally `CUTPROOF_BEDROCK_REGION`). Until access is granted the route answers 503 with "Enable model access for this account…" instead of hanging.
+
+4. **Redeploy** so the new env vars reach the build/runtime:
+
+   ```bash
+   aws amplifygen3 deploy                 # preview
+   ```
+
+`/api/media/config` tells you what is actually on: `{"storage":{"configured":true,"bucket":"…"},"generation":{"bedrock":true,…}}`. The studio's provider picker reads it, so a misconfigured deployment hides the option instead of failing mid-run.
+
 After changing a migration locally, regenerate the client types if you have the local stack running:
 
 ```bash
 aws amplifygen3 local gen-types --output-file lib/db.types.ts
 ```
 
-`lib/db.types.ts` in this repo is hand-maintained to mirror both migrations so the project builds without Docker.
+`lib/db.types.ts` in this repo is hand-maintained to mirror all three migrations so the project builds without Docker.
 
 ### Before public launch
 
 - Consider `"requireEmailVerification": true` in `amplify.jsonc` `backend.auth` (currently off, the Amplify default) and configure a custom SMTP sender for auth email if you expect more than a handful of sign-ups.
 - Anonymous sign-off is open on published proofs by design. Add rate limiting (e.g. a Lambda authorizer or an Amplify rule) before promoting a busy public proof URL.
-- Media bytes are not stored server-side in this build. Add Amplify Storage (S3) and write the object key into `media_storage_key` if you need the file itself served from the proof page; the digest and thumbnail already work without it.
+- Originals are served through `/api/media/download`, which presigns only for media on a published proof (or the owner's own cuts). If you later host private proofs, tighten it further with a per-proof signed token; today the rule is "public proof ⇒ downloadable file", which is the point of the product.
+- The bucket is private with public access blocked; every download is a short-lived (15 min) presigned GET. Set an S3 lifecycle rule (e.g. expire originals after 180 days) if you do not want to keep every delivered file forever.
 - Never commit `.secrets/`, `.env*`, or `amplify.local.json`; delete test users created by `tests/rls.test.mjs` if a run is interrupted before its cleanup.
 - Keep private data out of `projects` / `cuts` columns: add new sensitive fields to a `*_private` table with owner-only RLS and no `anon` grant.
 
@@ -322,6 +429,10 @@ aws amplifygen3 local gen-types --output-file lib/db.types.ts
 | `AMPLIFY_BACKEND_PUBLISHABLE_KEY` | injected by Amplify (local value: `hpk_v1.local`) | No — publishable key only |
 | `OPENAI_API_KEY` / `OPENAI_PREFLIGHT_MODEL` | optional, server-side only | Yes — set in the Amplify console |
 | `PREFLIGHT_LLM_URL` / `PREFLIGHT_LLM_API_KEY` | optional Bedrock proxy/Lambda | The key is secret |
+| `CUTPROOF_S3_BUCKET` / `CUTPROOF_S3_REGION` / `CUTPROOF_S3_PREFIX` | optional S3 bucket for originals | No (bucket name only) |
+| `CUTPROOF_GENERATION_PROVIDER=bedrock` / `CUTPROOF_BEDROCK_REGION` / `CUTPROOF_BEDROCK_IMAGE_MODEL` | optional server-side Bedrock generation | No |
+| `CUTPROOF_GENERATION_TIMEOUT_MS`, `CUTPROOF_FAL_MODEL`, `CUTPROOF_OPENAI_IMAGE_MODEL` | optional generation tuning | No |
+| BYOK API keys (OpenAI, Fal, webhook bearer) | typed by the studio per run, browser memory only | Yes — never stored server-side |
 | Any AWS credentials / SMTP secrets | never in this repo | Yes — keep in AWS/CLI/`.secrets/` (gitignored) |
 
 No secrets are committed. `.env*`, `.secrets/`, `amplify.local.json`, and `.amplify/` are in `.gitignore`.
@@ -332,15 +443,17 @@ No secrets are committed. `.env*`, `.secrets/`, `amplify.local.json`, and `.ampl
 
 `next.config.ts` sets:
 
-- `Content-Security-Policy` (scripts/styles limited to self + Next's inline needs; `img-src` allows `data:`/`blob:` for thumbnails and previews; `connect-src` allows the Amplify backend, HTTPS, and localhost dev ports);
+- `Content-Security-Policy` (scripts/styles limited to self + Next's inline needs; `img-src`/`media-src` allow `data:`/`blob:`/`https:` because presigned S3 downloads redirect to the bucket host; `connect-src` allows the Amplify backend, HTTPS, and localhost dev ports);
 - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`;
 - `Permissions-Policy: camera=(), microphone=(), geolocation=()`;
 - `Strict-Transport-Security` (ignored on localhost HTTP, active on Amplify HTTPS).
 
 ## Limitations and next steps
 
-- CutProof records and guards production; it does **not** call Higgsfield/Runway/Veo APIs itself. Provider calls stay in each tool, and the operator presses *Start generation* in CutProof at the moment of spend. A future version could wrap provider generation behind the same idempotent action.
-- Delivered files are hashed and thumbnailed in the browser; the bytes are not uploaded to this deployment. S3/Amplify Storage is the natural next integration for serving the originals.
+- CutProof calls **one** model per run and returns a single still or clip. Bedrock video (`amazon.nova-reel-v1:0`) needs the async control-plane API (`StartAsyncInvoke` → poll → S3 output) and is deliberately not wired yet; video today comes from BYOK Fal or your own webhook, or you attach the render by hand. The `GenerationProvider` enum has room for `bedrock-reel` when that lands.
+- The Higgsfield/Runway/Veo rate cards in `lib/pricing.ts` are planning assumptions, not provider quotes; only the Bedrock and BYOK calls are real. Credits are CutProof's ledger unit, not vendor billing.
+- Generated images are stored and hashed, but the thumbnail on the public cut row is only produced when the file is dropped in the browser. An API-generated image therefore shows a provider chip and a download button rather than an inline thumbnail until it is re-attached.
+- BYOK webhooks are restricted to public https hosts (no private IPs, no credentials in the URL), but they are still user-supplied endpoints; treat them as trusted studio input.
 - The rate card is static presets in `lib/pricing.ts` rather than per-workspace editable pricing.
 - Prompt similarity is lexical (tokens + word pairs), not embedding-based. It catches paste/one-word-edit duplicates, which is the expensive case; the optional model route adds semantic notes.
 - Anonymous sign-off has no rate limiting in this build (see *Before public launch*).

@@ -168,8 +168,8 @@ export function MediaVerifier({ cuts, focusCutNo }: { cuts: Cut[]; focusCutNo?: 
 
       {withMedia.length > 0 && state.kind === 'idle' && (
         <p className="micro-copy verify-tip">
-          No file yet? Download a sample delivered frame from the cut ledger below and drop it here — the
-          digest should match exactly.
+          No file yet? Press <strong>Download original file</strong> on any cut above and drop it here —
+          the digest should match exactly.
         </p>
       )}
     </div>

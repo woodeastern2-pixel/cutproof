@@ -8,19 +8,22 @@
 
 - [x] Next.js 16 app in `work/aws-amplify-hackathon/` (landing, no-sign-in judge demo, studio board, proof page).
 - [x] AWS Amplify Gen 3 configuration (`amplify.jsonc`) with managed Postgres + Better Auth + Data API.
-- [x] Two SQL migrations: base schema (grants, RLS, private tables, triggers, SHA-256 chain) and the upgrade (media provenance columns, `cut_reviews`, new event types and model ids).
-- [x] Real media fingerprinting: drag-and-drop `.png/.jpg/.webp/.mp4`, browser `crypto.subtle` SHA-256, thumbnail, `media.attached` chain event, public **Verify media file** dropzone.
+- [x] Three SQL migrations: base schema (grants, RLS, private tables, triggers, SHA-256 chain), the media/review upgrade, and the S3 + generation upgrade (`cuts.generation_provider`, owner-only `cut_generation`, `generation.completed` / `generation.failed` events).
+- [x] Real media fingerprinting **and original-file storage**: drag-and-drop `.png/.jpg/.webp/.mp4`, browser `crypto.subtle` SHA-256, thumbnail, presigned S3 upload under a content-addressed key, `media.attached` chain event, and a **Download original file** button on the proof page next to **Verify media file**.
+- [x] Real AI generation runs: AWS Bedrock (`amazon.nova-canvas-v1:0`), BYOK OpenAI/Fal/custom webhook, and a sandbox simulation — all behind the credit lock, with `generation.completed` and `in review` written in one update.
 - [x] Multi-model credit/USD calculator, hard-cap budget guard with a pending-cut forecast, and a deterministic prompt preflight (duplicates, continuity, physics) with optional server-side model enrichment.
 - [x] Client review & sign-off (append-only, anonymous insert on published proofs only, chained `review.submitted` events).
 - [x] AI disclosure & provenance certificate: print-to-PDF view and a downloadable JSON manifest sealed with its own SHA-256.
 - [x] Zero-friction judge demo at `/demo`, with a four-cut episode, real sample media in `public/demo/`, and a reset button.
-- [x] Unit tests (21), upgrade tests including sample-media digest integrity, PGlite schema/RLS/chain test, live local RLS test.
+- [x] Unit tests (33, including S3 keys, provider catalog, mocked BYOK calls and the sandbox run), upgrade tests including sample-media digest integrity, two PGlite schema/RLS/chain tests, live local RLS test.
 - [x] Headless browser walkthrough verified and fresh screenshots saved in `docs/screenshots/` (11–22).
 - [x] English article (500+ words, ~1,700): `ARTICLE_DRAFT.md`.
 - [x] Under-3-minute demo video script: `DEMO_SCRIPT.md`.
-- [x] README with architecture, data model, cost guard, preflight, media flow, local run, tests, and deploy steps.
+- [x] README with architecture, data model, cost guard, preflight, media + S3 flow, generation providers, local run, tests, and deploy steps (including the exact S3 bucket, CORS, IAM policy and Bedrock model-access setup).
 
 ## Needs the user's AWS account / GitHub / recording (not done here)
+
+**Deployed build vs this commit:** the preview URL above was deployed from commit `fa9eae4`. This S3/generation upgrade is committed and pushed but **not yet redeployed** — the live site does not show the new download/generation features until `aws amplifygen3 deploy` runs and the S3/Bedrock env vars are set. The third migration will be applied by that deploy.
 
 The build sandbox had no `aws` CLI, no `aws agent-toolkit`, no Docker, and no AWS credentials, so the build itself was verified locally only. Since then: the preview backend is deployed and verified, the repo is pushed, and `npm run test:rls` is still unrun (needs `aws amplifygen3 local run`).
 
@@ -44,6 +47,7 @@ The build sandbox had no `aws` CLI, no `aws agent-toolkit`, no Docker, and no AW
      - the EP08 proof page shows the four media blocks and **Chain verified**;
      - drop `public/demo/ep08-cut-02.png` on **Verify media file** and confirm the match;
      - submit a client sign-off and confirm it appears in the review history and in the chain;
+     - press **Download original file** on a cut and confirm the bytes hash to the recorded digest;
      - download the JSON manifest and confirm `"verification": "valid"` and four media entries;
      - open the proof URL in a signed-out incognito window.
    - On the free Basic plan Amplify pauses a backend after 7 days without traffic; a request does not wake it — run `aws amplifygen3 backend resume` before judging/demoing again.
@@ -63,7 +67,7 @@ The build sandbox had no `aws` CLI, no `aws agent-toolkit`, no Docker, and no AW
 9. **Optional before a public launch**:
    - turn on `requireEmailVerification` and a custom SMTP sender,
    - add rate limiting in front of anonymous sign-off,
-   - wire Amplify Storage (S3) if the proof page should serve the delivered file bytes rather than only its digest and thumbnail.
+   - provision the S3 bucket + IAM policy and enable Bedrock model access (steps 1–4 under *Deploy → AWS setup for storage and generation* in `README.md`), then set `CUTPROOF_S3_BUCKET` / `CUTPROOF_GENERATION_PROVIDER=bedrock` on the app and redeploy.
 10. **Submit on AWS Builder Center**:
     - app name, live URL, GitHub URL,
     - category `#commercial-potential`,

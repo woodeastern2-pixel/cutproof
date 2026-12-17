@@ -8,7 +8,9 @@ import {
   IconArrowRight,
   IconChain,
   IconCheck,
+  IconCloud,
   IconCopy,
+  IconDownload,
   IconFilm,
   IconLock,
   IconShield,
@@ -21,6 +23,13 @@ import { MediaVerifier } from '@/components/proof/MediaVerifier'
 import { proofApi, isDemoMode } from '@/lib/studio-api'
 import { getModel } from '@/lib/pricing'
 import { formatBytes, safePreviewSrc, safeStorageSrc } from '@/lib/media'
+import {
+  inlinePreviewUrl,
+  originalDownloadUrl,
+  storageModeLabel,
+  storageModeOf,
+} from '@/lib/storage-mode'
+import { providerLabel } from '@/lib/generation-meta'
 import {
   eventLabel,
   formatDateShort,
@@ -46,6 +55,12 @@ function payloadSummary(event: ProofEvent, cutTitles: Map<number, string>): stri
   }
   if (event.event_type === 'generation.started' && payload.billed_credits !== undefined) {
     parts.push(`${payload.billed_credits} cr committed · attempt ${payload.attempt_count ?? '?'}`)
+  }
+  if (
+    (event.event_type === 'generation.completed' || event.event_type === 'generation.failed') &&
+    typeof payload.generation_provider === 'string'
+  ) {
+    parts.push(`via ${providerLabel(payload.generation_provider)}`)
   }
   if (payload.model && event.event_type === 'cut.created') {
     parts.push(`${getModel(payload.model).shortLabel} · ${payload.resolution} · ${payload.duration_sec}s`)
@@ -333,7 +348,8 @@ export function ProofView({ slug }: { slug: string }) {
           </div>
           <p className="cert-note">
             Every cut below was produced with generative AI models. This record states the model,
-            output format, number of attempts, and credits committed for each cut.
+            the engine that ran it (AWS Bedrock, the studio&apos;s own API key, or the sandbox), the
+            output format, the number of attempts, and the credits committed for each cut.
           </p>
           {modelBreakdown.length === 0 ? (
             <p className="cert-empty">No public cuts are included in this record.</p>
@@ -395,6 +411,11 @@ export function ProofView({ slug }: { slug: string }) {
                       <span>
                         {cut.attempt_count} attempt{cut.attempt_count === 1 ? '' : 's'}
                       </span>
+                      {cut.generation_provider && (
+                        <span className="ledger-provider">
+                          <IconCloud width={12} height={12} /> {providerLabel(cut.generation_provider)}
+                        </span>
+                      )}
                     </div>
                     {cut.defect_note && cut.status === 'defect' && (
                       <p className="ledger-defect">Defect note: {cut.defect_note}</p>
@@ -416,7 +437,12 @@ export function ProofView({ slug }: { slug: string }) {
                         <div className="ledger-media-thumb">
                           {(() => {
                             const src =
-                              safeStorageSrc(cut.media_storage_key) ?? safePreviewSrc(cut.media_preview)
+                              storageModeOf(cut.media_storage_key) === 's3'
+                                ? cut.media_mime_type === 'video/mp4'
+                                  ? null
+                                  : inlinePreviewUrl(cut.media_storage_key)
+                                : safeStorageSrc(cut.media_storage_key) ??
+                                  safePreviewSrc(cut.media_preview)
                             return src ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={src} alt={`Delivered media for cut ${cut.cut_no}`} loading="lazy" />
@@ -436,15 +462,24 @@ export function ProofView({ slug }: { slug: string }) {
                           </span>
                           <div className="ledger-media-actions">
                             <CopyButton text={cut.media_sha256} label="Copy SHA-256" compact />
-                            {safeStorageSrc(cut.media_storage_key) && (
-                              <a
-                                className="btn btn-ghost btn-mini"
-                                href={safeStorageSrc(cut.media_storage_key) ?? '#'}
-                                download={cut.media_filename || undefined}
-                              >
-                                Download sample
-                              </a>
-                            )}
+                            {(() => {
+                              const href = originalDownloadUrl(
+                                cut.media_storage_key,
+                                cut.media_filename,
+                              )
+                              if (!href) return null
+                              const demo = storageModeOf(cut.media_storage_key) === 'demo'
+                              return (
+                                <a
+                                  className="btn btn-primary btn-mini"
+                                  href={href}
+                                  {...(demo ? { download: cut.media_filename || undefined } : {})}
+                                >
+                                  <IconDownload width={14} height={14} />
+                                  Download original file
+                                </a>
+                              )
+                            })()}
                             <button
                               type="button"
                               className="btn btn-ghost btn-mini"
@@ -453,6 +488,9 @@ export function ProofView({ slug }: { slug: string }) {
                               Verify file
                             </button>
                           </div>
+                          <span className="micro-copy ledger-storage-note">
+                            {storageModeLabel(cut.media_storage_key)}
+                          </span>
                         </div>
                       </div>
                     )}
@@ -548,9 +586,10 @@ export function ProofView({ slug }: { slug: string }) {
             </span>
           </div>
           <p className="cert-note">
-            Each delivered file is fingerprinted with SHA-256 when it is attached to a cut. Drop the file you
-            received — the exact asset, not a screenshot — and this page recomputes its digest in your browser
-            and compares it to the immutable cut record.
+            Each delivered file is fingerprinted with SHA-256 when it is attached to a cut, and the
+            original is stored so you can download it here. Drop the file you received — the exact
+            asset, not a screenshot — and this page recomputes its digest in your browser and compares
+            it to the immutable cut record.
           </p>
           <MediaVerifier cuts={cuts} focusCutNo={focusCutNo} />
         </section>

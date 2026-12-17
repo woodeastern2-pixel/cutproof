@@ -12,7 +12,7 @@
 - [ ] **Option A (recommended):** run the app without `AMPLIFY_BACKEND_URL` (`npm run build && npm run start`) and open `http://localhost:3000`. Use the **no-sign-in judge demo**, so the state is identical on every take.
 - [ ] **Option B (live Amplify deployment):** open the preview `Visit:` URL, sign up, choose **Load the sample studio**, and publish a proof page. Use that real slug where `judge-demo` appears below.
 - [ ] Press **Reset sandbox** (header) right before recording so the board opens at 72/120 credits with Cut 04 as the duplicate draft.
-- [ ] Have `public/demo/ep08-cut-02.png` in a visible folder so the file drop is one drag.
+- [ ] Have `public/demo/ep08-cut-02.png` in a visible folder in case you prefer dragging a file; the recommended path is **Download original file** on the proof page, which proves the download and the digest in one move.
 - [ ] Run `npm run test:schema` once beforehand so the terminal output is cached and the command looks instant.
 - [ ] Terminal font ≥ 16 pt, dark background, no personal paths or tokens on screen.
 - [ ] Close all other tabs/apps. Turn on Do Not Disturb. Record with system audio off; add voiceover and a quiet music bed in editing.
@@ -78,7 +78,7 @@
 
 ### 1:34 – 2:00 · Verify the file on the proof page
 
-**Screen:** Click **Open proof & certificate**. On `/proof/judge-demo`, hold on the verified seal and **Chain verified — all 18 hashes recomputed**. Scroll to **Verify media file**, drop `ep08-cut-02.png`, and show the green result: *Match — this file is Cut 02 “Chaerin turns”* with **Your SHA-256** and **Recorded SHA-256** identical. Then drop a different frame and show it match Cut 01, proving the check discriminates.
+**Screen:** Click **Open proof & certificate**. On `/proof/judge-demo`, hold on the verified seal and **Chain verified — all hashes recomputed**. Scroll to the ledger and press **Download original file** on Cut 01 — the browser downloads `ep08-cut-01.png` (75,658 bytes) from the proof itself. Drop that downloaded file into **Verify media file** and show the green result: *Match — this file is Cut 01 “Rooftop wide — dusk”* with **Your SHA-256** and **Recorded SHA-256** identical. Then drop a different frame to prove the check discriminates.
 
 **On-screen text:** `Drop the file. Get a yes or no.`
 

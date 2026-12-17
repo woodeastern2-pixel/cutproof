@@ -144,3 +144,29 @@ export function IconSpark(props: IconProps) {
     </svg>
   )
 }
+
+export function IconKey(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="8.5" cy="15.5" r="3.5" />
+      <path d="M11 13 18.5 5.5M16 8l2 2M13.5 10.5l2 2" />
+    </svg>
+  )
+}
+
+export function IconDownload(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 4v10M8 10.5l4 4 4-4" />
+      <path d="M5 19h14" />
+    </svg>
+  )
+}
+
+export function IconCloud(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M7 18h9.5a4 4 0 0 0 .4-8A5.6 5.6 0 0 0 6.3 9.4 4.3 4.3 0 0 0 7 18Z" />
+    </svg>
+  )
+}

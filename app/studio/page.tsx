@@ -42,11 +42,13 @@ import {
   userFacingError,
 } from '@/lib/format'
 import { shortHash, verifyProofChain, type ChainVerification } from '@/lib/hash'
+import type { MediaAttachment } from '@/lib/media'
 import type {
   CreateProjectInput,
   CutInput,
   CutPatch,
   CutStatus,
+  GenerationRunInput,
   ProjectDetail,
   ProjectPrivatePatch,
   ProjectSummary,
@@ -253,10 +255,56 @@ export default function StudioPage({ sandbox = false }: { sandbox?: boolean }) {
     return cut
   }
 
-  async function handleStartGeneration(cutId: number) {
-    const cut = await api.startGeneration(cutId)
+  async function handleStartGeneration(cutId: number, provider?: string) {
+    const cut = await api.startGeneration(cutId, {
+      provider: (provider as never) || undefined,
+    })
     await reload()
-    notify(`Generation started for Cut ${String(cut.cut_no).padStart(2, '0')} · ${cut.credit_cost} credits committed.`)
+    notify(
+      `Credit locked for Cut ${String(cut.cut_no).padStart(2, '0')} · ${cut.credit_cost} credits committed. Attach the rendered file when it is ready.`,
+    )
+  }
+
+  /**
+   * Two steps, in this order, always: the credit lock (one conditional DB
+   * update) then the model call. A failed run leaves the cut defective with the
+   * provider's reason, never stuck in `generating`.
+   */
+  async function handleRunGeneration(cutId: number, input: GenerationRunInput) {
+    const projectId = detail?.project.id
+    const locked = await api.startGeneration(cutId, { provider: input.provider })
+    try {
+      const result = await api.runGeneration(cutId, input)
+      await reload(projectId)
+      notify(
+        result.simulated
+          ? `Sandbox generation finished for Cut ${String(locked.cut_no).padStart(2, '0')} · SHA-256 ${shortHash(result.sha256, 10)}… · in review.`
+          : `${result.provider} finished Cut ${String(locked.cut_no).padStart(2, '0')} · SHA-256 ${shortHash(result.sha256, 10)}… · ${result.storage === 's3' ? 'stored in S3' : 'digest recorded'} · in review.`,
+      )
+    } catch (error) {
+      await reload(projectId)
+      throw error
+    }
+  }
+
+  async function handleUploadMedia(attachment: MediaAttachment, file: Blob): Promise<MediaAttachment> {
+    if (!detail) throw new Error('No active project.')
+    const stored = await api.uploadOriginal(
+      detail.project.id,
+      {
+        sha256: attachment.sha256,
+        filename: attachment.filename,
+        size_bytes: attachment.size_bytes,
+        mime_type: attachment.mime_type,
+        storage_key: attachment.storage_key,
+        preview: attachment.preview,
+      },
+      file,
+    )
+    return {
+      ...attachment,
+      storage_key: stored.attachment.storage_key,
+    }
   }
 
   async function handleSetStatus(cutId: number, status: CutStatus, defectNote?: string) {
@@ -939,6 +987,9 @@ export default function StudioPage({ sandbox = false }: { sandbox?: boolean }) {
             detail={detail}
             onClose={() => setActiveCutId(null)}
             onStartGeneration={handleStartGeneration}
+            onRunGeneration={handleRunGeneration}
+            onUploadMedia={handleUploadMedia}
+            sandbox={sandbox}
             onSetStatus={handleSetStatus}
             onUpdateCut={handleUpdateCut}
             onDeleteCut={handleDeleteCut}

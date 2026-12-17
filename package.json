@@ -8,15 +8,18 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/unit.test.mjs tests/upgrade.test.mjs",
+    "test": "node --test tests/unit.test.mjs tests/upgrade.test.mjs tests/generation.test.mjs",
     "test:rls": "node --test tests/rls.test.mjs",
-    "test:schema": "node --test tests/schema.test.mjs"
+    "test:schema": "node --test tests/schema.test.mjs tests/generation-schema.test.mjs"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
     "@aws-amplifygen3/backend-client-js": "^1.0.0",
     "@aws-amplifygen3/db-js": "^1.0.0",
     "@aws-amplifygen3/postgrest-js": "^1.0.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1192.0",
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@aws-sdk/s3-request-presigner": "^3.1192.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

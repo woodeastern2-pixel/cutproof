@@ -50,6 +50,8 @@ export type ManifestCut = {
   prompt_excerpt: string
   prompt_sha256: string
   generation_fingerprint: string
+  /** Which engine produced the file: bedrock | byok-* | demo | manual | ''. */
+  generation_provider: string
   defect_note: string
   media: {
     sha256: string
@@ -154,6 +156,7 @@ export async function buildProvenanceManifest(
     prompt_excerpt: cut.prompt_excerpt,
     prompt_sha256: cut.prompt_hash,
     generation_fingerprint: cut.fingerprint,
+    generation_provider: cut.generation_provider ?? '',
     defect_note: cut.defect_note ?? '',
     media: cut.media_sha256
       ? {

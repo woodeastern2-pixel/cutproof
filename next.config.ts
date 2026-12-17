@@ -24,7 +24,10 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // S3 presigned GETs redirect to the bucket host, so images and clips must be
+  // allowed from https. Only media CutProof itself stored is ever rendered.
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
   "font-src 'self' data:",
   `connect-src ${connectSources}`,
   "frame-ancestors 'none'",

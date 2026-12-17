@@ -9,6 +9,7 @@ import {
   safePreviewSrc,
   type MediaAttachment,
 } from '@/lib/media'
+import { safeStoragePreview, storageModeOf } from '@/lib/storage-mode'
 import { shortHash } from '@/lib/hash'
 import { userFacingError } from '@/lib/format'
 
@@ -21,13 +22,16 @@ import { userFacingError } from '@/lib/format'
 export function MediaDropzone({
   media,
   onChange,
+  onUpload,
   disabled = false,
   compact = false,
   label = 'Delivered media',
-  hint = 'Drop the generated PNG, JPG, WebP or MP4 here to record its SHA-256.',
+  hint = 'Drop the generated PNG, JPG, WebP or MP4 here: it is hashed here, then uploaded as the original file.',
 }: {
   media: MediaAttachment | null
   onChange: (media: MediaAttachment | null) => void
+  /** Upload the bytes (S3 when configured) and return the stored attachment. */
+  onUpload?: (attachment: MediaAttachment, file: File) => Promise<MediaAttachment>
   disabled?: boolean
   compact?: boolean
   label?: string
@@ -37,18 +41,34 @@ export function MediaDropzone({
   const [dragging, setDragging] = useState(false)
   const [hashing, setHashing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
   async function handleFiles(files: FileList | null) {
     setError(null)
     const file = files?.[0]
     if (!file) return
     setHashing(true)
+    setNotice(null)
     try {
       const inspected = await inspectMediaFile(file)
       const { kind, width, height, ...attachment } = inspected
       void kind
       void width
       void height
+      if (onUpload) {
+        try {
+          const stored = await onUpload(attachment, file)
+          if (stored.storage_key !== attachment.storage_key) {
+            setNotice('Original file uploaded to storage — the proof page can serve it for download.')
+          } else {
+            setNotice('Digest recorded. The original file stays in this browser (storage not configured).')
+          }
+          onChange(stored)
+          return
+        } catch {
+          setNotice('Digest recorded, but the upload failed. You can retry by replacing the file.')
+        }
+      }
       onChange(attachment)
     } catch (err) {
       setError(userFacingError(err))
@@ -69,7 +89,9 @@ export function MediaDropzone({
     void handleFiles(event.target.files)
   }
 
-  const preview = media ? safePreviewSrc(media.preview) : null
+  const preview = media
+    ? safePreviewSrc(media.preview) ?? safeStoragePreview(media.storage_key)
+    : null
   const isVideo = media?.mime_type === 'video/mp4'
 
   return (
@@ -165,7 +187,15 @@ export function MediaDropzone({
         disabled={disabled || hashing}
         aria-label="Choose a media file"
       />
-      <p className="media-accept-note">PNG · JPG · WEBP · MP4 — hashed in this browser, never uploaded by this demo.</p>
+      <p className="media-accept-note">
+        PNG · JPG · WEBP · MP4 · up to 50 MB — hashed with Web Crypto in this browser
+        {media && storageModeOf(media.storage_key) === 's3'
+          ? ' · original stored in S3'
+          : onUpload
+            ? ' · original uploaded when storage is configured'
+            : ' · digest only'}
+      </p>
+      {notice && <p className="media-notice micro-copy">{notice}</p>}
       {error && (
         <div className="form-error" role="alert">
           <IconAlert width={14} height={14} />

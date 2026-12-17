@@ -25,6 +25,8 @@ export const EVENT_LABELS: Record<EventType, string> = {
   'cut.updated': 'Cut details updated',
   'cut.deleted': 'Cut removed',
   'generation.started': 'Generation started · credits committed',
+  'generation.completed': 'AI generation completed · file hashed',
+  'generation.failed': 'AI generation failed · credits already committed',
   'cut.review_ready': 'Generation ready for review',
   'cut.approved': 'Cut approved',
   'cut.defect_flagged': 'Defect flagged',
