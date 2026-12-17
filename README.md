@@ -1,6 +1,8 @@
 # CutProof — Every AI cut, accounted for
 
-**Category:** `#commercial-potential` · **Event:** AWS Amplify Your Ideas Hackathon (2027)
+**Category:** `#commercial-potential` · **Event:** AWS Amplify Your Ideas Hackathon (2027) · **Also entered in:** Open Agentic Web Challenge (Cognizant AI Lab Worldwide Agentic Web MVP profile 0.3)
+
+> **Update 2026-12-17 — agent layer added.** CutProof now publishes its production ledger to AI agents, not only to people. See [Open Agentic Web — the agent layer](#open-agentic-web--the-agent-layer-new-2026-12-17).
 
 CutProof is a production ledger, credit guard, and tamper-evident proof page for solo AI video / webtoon studios and small commercial AI content agencies. It turns scattered prompts, seeds, model settings, credit spend, review status, delivered files, and client approvals into one calm production board — then publishes a read-only proof page that anyone can verify and a signed provenance certificate a client can file.
 
@@ -28,6 +30,57 @@ Open `/` and press **Launch Interactive Demo (No Sign-in)**. It opens a fully in
 | Reset | **Reset sandbox** in the header restores the four-cut episode |
 
 The sandbox stores everything in `localStorage` under `cutproof.sandbox.v1`, separate from the signed-in sample studio (`cutproof.demo.v1`), and never touches a server.
+
+---
+
+## Open Agentic Web — the agent layer (new, 2026-12-17)
+
+CutProof is now a site an agent can walk into. Alongside the human studio, `/agentic/` publishes the same production ledger through the [Cognizant AI Lab Worldwide Agentic Web MVP profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md): a public manifest, a resolved Neuro SAN network, a browser runtime the visitor funds with their own key, and four actions the agent calls on this site.
+
+![CutProof agentic surface](docs/screenshots/30-agentic-hero.png)
+
+More: [the ledger an agent reads](docs/screenshots/31-agentic-board.png) · [a paid duplicate refused](docs/screenshots/32-agentic-quote-blocked.png) · [the publish confirmation](docs/screenshots/33-agentic-publish-dialog.png) · [the proof page the agent published](docs/screenshots/34-agentic-proof.png) · [file verified on that page](docs/screenshots/35-agentic-proof-verify.png) · [mobile](docs/screenshots/36-agentic-mobile.png)
+
+### What was added in this update
+
+| Piece | Where | What it is |
+|---|---|---|
+| Public manifest | `/agentic/agent-manifest.json` | Brand, network, `front_man` (`cutproof_studio_agent`), sample queries, the LLM router, the `nsdeploy-link/v1` exports, and `actions.agentTools` naming the four actions |
+| Network | `/agentic/cutproof_studio.network.json`, `/agentic/cutproof_studio.hocon` | The resolved agent network (HOCON, as the spec asks) with one front agent that owns the four tools |
+| Discovery | `/.well-known/nsdeploy.json`, `/.well-known/nsdeploy-agent.json`, `/agentic/links.json` | The link and MCP discovery files another site reads before it resolves this one |
+| Runtime | `/agentic/runtime/` | The reference browser runtime, vendored verbatim (Apache-2.0 — see `public/agentic/runtime/NOTICE.md`): sandboxed tool execution, BYOK provider settings, action confirmation |
+| Agent page | `/agentic/index.html` | The ledger as published data, the same four actions as manual controls, and the assistant chat with a BYOK key field. Works without a key except the chat |
+| Site actions | `/agentic/site-actions.js`, `/agentic/app.js`, `/agentic/studio-core.js` | The four actions, each wrapping the same function the page's own buttons call |
+| Proof page | `/agentic/proof.html` | A static proof page the agent can point at, with the browser-side chain re-computation and file verifier |
+| Bridge | `/agentic/bridge/action-bridge.html` | The frame another origin loads to run the reads this site shares, with `frame-ancestors *` on that one document |
+| Host headers | `next.config.ts` | `Access-Control-Allow-Origin: *` on `/agentic/*` and `/.well-known/*`, a bridge-only CSP, and a `script-src blob:` policy for the runtime's sandbox worker |
+| Ledger build | `scripts/build-agentic-ledger.mjs` | Rebuilds `public/agentic/ledger.json` and its hash chain from the sample episode, so the page never drifts from the studio data |
+
+### The four actions
+
+| Action | Effect | What it does | What it cannot do |
+|---|---|---|---|
+| `get_studio_state` | read | The episode, every cut with status/model/credits, the budget and what is left, duplicate fingerprints, the rate card, the chain seal, and the list of things this site refuses | change anything |
+| `quote_run` | read | Prices one planned run against the remaining hard cap and checks the prompt against cuts already paid for (exact and near-duplicate), plus continuity findings | start, spend, or reserve anything |
+| `verify_media_hash` | read | Compares one SHA-256 with the delivered files in the ledger and names the cut, filename and size, or the digests it compared | read a file from the visitor's disk |
+| `publish_proof` | irreversible | Appends one `proof.published` event, re-seals the ledger and returns the proof URL — after the visitor confirms in the page's own dialog | rewrite the site's files, or publish over a newer ledger (a stale `expected_version` is refused) |
+
+The agent cannot add, edit, approve or delete a cut, attach a file, change the budget or take payment. Full prompts are never published: each cut carries a 180-character excerpt, a prompt hash and a generation fingerprint — the same rule the database applies to the public cut row.
+
+### What was verified on 2026-12-17
+
+- `npm run lint` — clean. The vendored runtime is excluded from ESLint (`public/agentic/runtime/**`) as third-party build output; every file CutProof wrote is linted.
+- `npm test` — 33/33. `npm run test:schema` — 2/2. `npm run build` — passes, six static pages plus the existing API routes.
+- Headless Chromium (1440×1000) against `next start`, zero console errors, zero page errors, zero failed requests:
+  - the runtime boots on `/agentic/index.html` with network `cutproof_studio` and the four actions in its catalog;
+  - `get_studio_state` returns 72/120 credits, 48 left, 4 cuts, 1 duplicate risk, 18 chain events, ledger version 1;
+  - `quote_run` at 1080p/12s returns `blocked` — 60 credits against 48 left, and a 100% match with Cut 02's prompt when that prompt is used;
+  - the same shot at 480p returns `warning` at 24 credits with 24 left;
+  - `verify_media_hash` with Cut 01's digest answers `match: Cut 01 · ep08-cut-01.png`; a random digest matches nothing;
+  - `publish_proof` opens the page's confirmation dialog, then appends event 19 and returns the proof page at ledger version 2; a second publish with `expected_version: 1` is refused with *“The ledger moved to version 2 since you read it”*;
+  - the published proof page recomputes the chain (19 events) and the file verifier answers *Match — this is exactly the file recorded on Cut 01*;
+  - cross-origin fetches from a second origin (`127.0.0.1:3100`) succeed for `agent-manifest.json`, `cutproof_studio.network.json`, `links.json` and `/.well-known/nsdeploy.json`.
+- Not run here: the assistant chat itself needs a visitor's BYOK key, so the tool-calling loop was exercised through the runtime's action API with the same confirmation rule the agent loop applies (reads and quotes run; an irreversible action goes through the page's dialog). The live site has not been redeployed with this layer yet.
 
 ---
 

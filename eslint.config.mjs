@@ -19,6 +19,9 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     'node_modules/**',
+    // Vendored verbatim from the Cognizant AI Lab agentic-web reference runtime
+    // (public/agentic/runtime/NOTICE.md). Third-party build output, not ours to restyle.
+    'public/agentic/runtime/**',
   ]),
 ])
 

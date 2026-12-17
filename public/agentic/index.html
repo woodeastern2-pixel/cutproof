@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CutProof · Agentic studio surface</title>
+    <meta
+      name="description"
+      content="CutProof's Open Agentic Web surface: a public agent-manifest.json, a browser runtime, and four site actions an AI agent can call to read a studio's ledger, price a run, verify a delivered file's SHA-256 and publish the proof page."
+    />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./assistant.css" />
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <svg width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="currentColor" fill-opacity="0.08" />
+          <rect x="13" y="12" width="38" height="40" rx="8" stroke="currentColor" stroke-width="4" />
+          <path d="M24 21v22M40 21v22M24 32h16" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        </svg>
+        <span class="brand-copy">
+          <span class="brand-name">CutProof</span>
+          <span class="brand-tag">Agentic surface</span>
+        </span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="/demo">Judge demo</a>
+        <a href="/studio">Studio</a>
+        <a href="#studio-state">Studio state</a>
+        <a href="#assistant">Ask the studio</a>
+        <a href="https://github.com/woodeastern2-pixel/cutproof" rel="noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Open Agentic Web · MVP profile 0.3</p>
+        <h1>The studio that any agent can walk into.</h1>
+        <p class="lede">
+          CutProof already keeps a production ledger for AI video work: every paid cut, its model, its credits and the
+          SHA-256 of the file that was delivered. This page publishes that ledger the way the
+          <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md"
+            >Worldwide Agentic Web MVP spec</a
+          >
+          describes it: a public <code>agent-manifest.json</code>, a resolved Neuro SAN network, a runtime that runs it
+          in your browser on your own key, and four actions the agent calls on this site.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#assistant">Ask the studio assistant</a>
+          <a class="button" href="./proof.html?slug=ep08-rooftop-reunion">Read the proof page</a>
+          <a class="button" href="/demo">Open the full studio demo</a>
+        </div>
+        <dl class="agent-facts" id="agent-facts">
+          <div>
+            <dt>Manifest</dt>
+            <dd><code id="fact-manifest">/agentic/agent-manifest.json</code></dd>
+          </div>
+          <div>
+            <dt>Network</dt>
+            <dd><code id="fact-network">/agentic/cutproof_studio</code></dd>
+          </div>
+          <div>
+            <dt>Actions</dt>
+            <dd><code>get_studio_state · quote_run · verify_media_hash · publish_proof</code></dd>
+          </div>
+          <div>
+            <dt>Inference</dt>
+            <dd>Your router and your key. This site never pays for or stores a key.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="studio-state" class="panel" aria-labelledby="state-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="state-heading">The ledger this page is reading</h2>
+            <p class="muted" id="state-subtitle">Loading the published ledger…</p>
+          </div>
+          <p class="pill" id="state-version">version —</p>
+        </div>
+
+        <div class="kpis" id="state-kpis" aria-live="polite"></div>
+
+        <div class="budget">
+          <div class="budget-row">
+            <span id="budget-label">Credits</span>
+            <span class="muted" id="budget-usd"></span>
+          </div>
+          <div class="meter" role="img" aria-labelledby="budget-label" id="budget-meter">
+            <span id="budget-fill"></span>
+          </div>
+          <p class="muted small" id="budget-note"></p>
+        </div>
+
+        <div class="cuts-wrap">
+          <table class="cuts" id="cuts-table">
+            <caption class="sr-only">Cuts on this episode, with their status, credits and delivered file digest</caption>
+            <thead>
+              <tr>
+                <th scope="col">Cut</th>
+                <th scope="col">Status</th>
+                <th scope="col">Model · frame</th>
+                <th scope="col" class="num">Credits</th>
+                <th scope="col">Delivered file</th>
+              </tr>
+            </thead>
+            <tbody id="cuts-body"></tbody>
+          </table>
+        </div>
+        <ul class="risks" id="state-risks"></ul>
+      </section>
+
+      <section class="panel" id="tools" aria-labelledby="tools-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="tools-heading">The same four actions, by hand</h2>
+            <p class="muted">
+              Each control below calls the function the assistant calls through <code>website_*</code>. Nothing here
+              spends credits: a quote is a quote, and publishing writes only your own browser's copy of the ledger.
+            </p>
+          </div>
+        </div>
+
+        <div class="tool-grid">
+          <form class="tool" id="quote-form">
+            <h3>Price a run</h3>
+            <p class="muted small">
+              One planned generation, priced against the 48 credits this episode has left. The duplicate check compares
+              it with the cuts already paid for.
+            </p>
+            <div class="field-row">
+              <label>
+                Model
+                <select id="quote-model" name="model"></select>
+              </label>
+              <label>
+                Frame
+                <select id="quote-resolution" name="resolution"></select>
+              </label>
+              <label>
+                Seconds
+                <input id="quote-duration" name="duration_sec" type="number" min="3" max="30" step="1" value="12" />
+              </label>
+            </div>
+            <label>
+              Prompt
+              <textarea id="quote-prompt" name="prompt" rows="4" placeholder="Cinematic vertical 9:16 rooftop at dusk, 12 seconds, consistent face and wardrobe."></textarea>
+            </label>
+            <div class="field-row">
+              <label>
+                Negative prompt <span class="muted">(optional)</span>
+                <input id="quote-negative" name="negative_prompt" type="text" placeholder="no extra hands" />
+              </label>
+              <label>
+                Reference <span class="muted">(optional)</span>
+                <input id="quote-ref" name="ref_label" type="text" placeholder="char-sheet-chaerin-v3" />
+              </label>
+            </div>
+            <p class="hint">
+              Tip: press “Use cut 02's prompt” to price the shot that already spent 24 credits, and watch the guard stop
+              it.
+              <button type="button" class="link" id="quote-use-cut2">Use cut 02's prompt</button>
+            </p>
+            <button type="submit" class="button primary">Quote this run</button>
+            <div class="result" id="quote-result" aria-live="polite"></div>
+          </form>
+
+          <div class="tool">
+            <h3>Verify a delivered file</h3>
+            <p class="muted small">
+              Drop the file a client received, or paste its SHA-256. The file never leaves the page: the browser hashes
+              it and compares the digest with the ledger.
+            </p>
+            <div class="drop" id="verify-drop" tabindex="0" role="button" aria-describedby="verify-help">
+              <strong>Drop a .png, .jpg, .webp or .mp4 here</strong>
+              <span class="muted small">or press to choose a file</span>
+              <input id="verify-file" type="file" accept="image/*,video/mp4" hidden />
+            </div>
+            <label>
+              Or paste a SHA-256
+              <input id="verify-hash" type="text" spellcheck="false" placeholder="270188f0e06555e4…2512c3a" />
+            </label>
+            <p class="hint" id="verify-help">
+              The four files this episode delivered are in <code>/demo/</code>. Download one from the proof page and
+              drop it here to see a match.
+            </p>
+            <button type="button" class="button" id="verify-button">Verify this digest</button>
+            <div class="result" id="verify-result" aria-live="polite"></div>
+          </div>
+
+          <div class="tool">
+            <h3>Publish the proof</h3>
+            <p class="muted small">
+              Appends a <code>proof.published</code> event to the hash chain, re-seals the ledger and gives you the proof
+              page. The assistant asks you before it does this.
+            </p>
+            <dl class="mini" id="publish-facts"></dl>
+            <button type="button" class="button" id="publish-button">Publish the proof page</button>
+            <div class="result" id="publish-result" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the studio</h2>
+        <p>
+          What did Episode 08 spend, and on what? Would a 1080p take of cut 03 fit the cap? Does this file match the
+          delivery? Publish the proof. The assistant reads the ledger with the same four actions, and prices runs
+          before anyone spends a credit.
+        </p>
+        <p class="assistant-note">
+          Your messages and the studio data it reads go to the LLM provider you choose in the settings below. Your key
+          stays in this browser and is sent only to that provider. Publishing asks you first, and writes only your own
+          copy of the ledger.
+        </p>
+        <p id="assistant-status" role="status">
+          Connecting the assistant… If this message stays, the assistant could not load. The page and its four controls
+          still work without it.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+
+      <section class="panel note-panel" aria-labelledby="honest-heading">
+        <h2 id="honest-heading">What this page does and does not do</h2>
+        <ul class="plain-list">
+          <li>
+            The ledger is the <strong>public sample episode</strong> that ships with CutProof — real files, real
+            SHA-256 digests, the real rate card and a real hash chain. There is no server in the loop: the manifest,
+            network and ledger are static files, and the runtime runs in your tab.
+          </li>
+          <li>
+            <strong>Reads</strong> answers from the ledger. <strong>quote_run</strong> prices one run and checks it
+            against the paid cuts; it never starts or spends anything. <strong>publish_proof</strong> appends one
+            chained event and writes your browser's copy — the file on this site is not rewritten.
+          </li>
+          <li>
+            The agent cannot add, edit, approve or delete a cut, attach a file, change the budget or take payment. Your
+            own cuts live in the signed-in studio at <a href="/studio">/studio</a>.
+          </li>
+          <li>
+            Full prompts are not published. Each cut keeps a 180-character excerpt, a prompt hash and a generation
+            fingerprint, the same rule the database applies to the public cut row.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>CutProof · Eastern Wood Studio · MIT</span>
+      <span class="muted">Built for the Open Agentic Web Challenge, 2027.</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CutProof · production proof</title>
+    <meta
+      name="description"
+      content="A CutProof production proof: every cut, its model, its credits and the SHA-256 of the file delivered, sealed in a tamper-evident hash chain that this page recomputes in your browser."
+    />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./proof.js"></script>
+  </head>
+  <body class="proof-page">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <svg width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="currentColor" fill-opacity="0.08" />
+          <rect x="13" y="12" width="38" height="40" rx="8" stroke="currentColor" stroke-width="4" />
+          <path d="M24 21v22M40 21v22M24 32h16" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        </svg>
+        <span class="brand-copy">
+          <span class="brand-name">CutProof</span>
+          <span class="brand-tag">Production proof</span>
+        </span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="/agentic/">Agentic surface</a>
+        <a href="/demo">Judge demo</a>
+        <a href="/studio">Studio</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Read-only proof · recomputed in this browser</p>
+        <h1 id="proof-title">Loading the proof…</h1>
+        <p class="lede" id="proof-summary"></p>
+        <p class="pill" id="chain-state" role="status">Checking the chain…</p>
+      </section>
+
+      <section class="panel" aria-labelledby="facts-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="facts-heading">What this proof covers</h2>
+            <p class="muted" id="proof-meta"></p>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="button" id="download-manifest">Download sealed manifest</button>
+          </div>
+        </div>
+        <div class="kpis" id="proof-kpis"></div>
+        <p class="hint" id="chain-detail"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="cuts-heading">
+        <h2 id="cuts-heading">Cuts on this proof</h2>
+        <p class="muted small">
+          Full prompts are not published: each cut keeps a 180-character excerpt, a prompt hash and a generation
+          fingerprint. The delivered file's digest is the one recorded when the file was attached.
+        </p>
+        <div class="cuts-wrap">
+          <table class="cuts">
+            <caption class="sr-only">Cuts, their credits and their delivered file digests</caption>
+            <thead>
+              <tr>
+                <th scope="col">Cut</th>
+                <th scope="col">Status</th>
+                <th scope="col">Model · frame</th>
+                <th scope="col" class="num">Credits</th>
+                <th scope="col">Delivered file</th>
+              </tr>
+            </thead>
+            <tbody id="proof-cuts"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="verify-heading">
+        <h2 id="verify-heading">Verify a file yourself</h2>
+        <p class="muted small">
+          Download a delivered file below, then drop it here. The browser hashes it and tells you whether it is exactly
+          the file this proof records. Nothing is uploaded.
+        </p>
+        <div class="tool-grid">
+          <div class="tool">
+            <div class="drop" id="proof-drop" tabindex="0" role="button">
+              <strong>Drop a delivered file here</strong>
+              <span class="muted small">or press to choose one</span>
+              <input id="proof-file" type="file" accept="image/*,video/mp4" hidden />
+            </div>
+            <div class="result" id="proof-verify" aria-live="polite"></div>
+          </div>
+          <div class="tool">
+            <h3>What the chain proves</h3>
+            <ul class="plain-list tight">
+              <li>Each event's digest input is rebuilt from the record itself, then hashed with SHA-256.</li>
+              <li>Each event names the hash of the one before it, so an edited or removed event breaks the chain.</li>
+              <li>The page prints the head hash and the sealed snapshot digest, so a copy can be compared later.</li>
+            </ul>
+            <dl class="mini" id="chain-facts"></dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel note-panel" aria-labelledby="disclosure-heading">
+        <h2 id="disclosure-heading">AI-use disclosure</h2>
+        <p class="muted" id="disclosure"></p>
+        <p class="hint">
+          This proof is the public sample episode that ships with CutProof. Publishing from the agentic surface writes a
+          sealed copy into your own browser; the file on this site is not changed.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>CutProof · Eastern Wood Studio · MIT</span>
+      <span class="muted">Proof chain: cutproof-proof-chain/v1</span>
+    </footer>
+  </body>
+</html>

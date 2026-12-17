@@ -1,0 +1,373 @@
+{
+  "chain_spec": "cutproof-proof-chain/v1",
+  "generated": "2026-12-17T00:00:00.000000Z",
+  "version": 1,
+  "project": {
+    "slug": "ep08-rooftop-reunion",
+    "title": "EP08 · Rooftop Reunion",
+    "client": "Short drama · Studio slate",
+    "kind": "short-drama",
+    "aspect_ratio": "9:16",
+    "budget_credits": 120,
+    "credit_usd_cents": 660,
+    "due_date": "2027-01-08",
+    "summary": "Production record for Episode 08, a vertical AI short-drama sequence built from reference-locked shots. Every paid generation, its model, credits and delivered file are recorded below.",
+    "published": true,
+    "published_at": "2026-12-15T01:27:00.000000Z"
+  },
+  "cuts": [
+    {
+      "cut_no": 1,
+      "title": "Rooftop wide — dusk",
+      "status": "approved",
+      "model": "seedance-2.5-flash",
+      "resolution": "480p",
+      "duration_sec": 12,
+      "attempts": 1,
+      "billed_credits": 24,
+      "include_in_proof": true,
+      "prompt_excerpt": "Cinematic vertical 9:16 rooftop at dusk, wet concrete reflecting neon signage, two figures facing each other at a distance, slow push-in, anamorphic flare, handheld micro-shake, 1…",
+      "prompt_hash": "1db524457565f37947277d064c0319d8813c0da3ba13b96d57694c815501d8bd",
+      "fingerprint": "078a62b723ef21485e7e784999a02bff6226fab55a50d2cd913f3aa6e99964d6",
+      "media": {
+        "filename": "ep08-cut-01.png",
+        "sha256": "270188f0e06555e499a562dd829511a10f73ed5eed8526135fb8ee4d22512c3a",
+        "size_bytes": 75658,
+        "mime_type": "image/png",
+        "url": "/demo/ep08-cut-01.png"
+      },
+      "defect_note": null
+    },
+    {
+      "cut_no": 2,
+      "title": "Chaerin turns",
+      "status": "approved",
+      "model": "seedance-2.5-flash",
+      "resolution": "480p",
+      "duration_sec": 12,
+      "attempts": 1,
+      "billed_credits": 24,
+      "include_in_proof": true,
+      "prompt_excerpt": "Close medium shot, young woman in an oversized beige coat turns toward camera on a rooftop, wind lifts her hair, neon reflections catch in her eyes, expression shifts from surpris…",
+      "prompt_hash": "cd25e022aa060b95205e52cf4ef84d6f647be6a5c96ba82dc0b0f736feae8587",
+      "fingerprint": "908292573e9532c969f068b16264e84b88e71170b7b73360477dfd2f470f79a9",
+      "media": {
+        "filename": "ep08-cut-02.png",
+        "sha256": "85a617082b2f8eaec414a6a465d26dfda909e4b0972c1280764c6ea00296eadb",
+        "size_bytes": 64527,
+        "mime_type": "image/png",
+        "url": "/demo/ep08-cut-02.png"
+      },
+      "defect_note": null
+    },
+    {
+      "cut_no": 3,
+      "title": "Hands — phone reveal",
+      "status": "review",
+      "model": "seedance-2.5-flash",
+      "resolution": "480p",
+      "duration_sec": 12,
+      "attempts": 1,
+      "billed_credits": 24,
+      "include_in_proof": true,
+      "prompt_excerpt": "Insert close-up, both hands holding a phone with a cracked screen, rooftop wind, neon light across fingers, slow tilt up, 9:16 vertical, realistic anatomy, natural hand grip.",
+      "prompt_hash": "ce13ecd386284e92e1ee9efd49203eaa8684df6574ef31e9d83f344786d18b15",
+      "fingerprint": "024694ba7d23f489c8536b4c1dd65257dfe27a6bb3adecbda22cf15cc4a65ec4",
+      "media": {
+        "filename": "ep08-cut-hands.mp4",
+        "sha256": "9cee7ac2019e6f77bc19b2af2c164b1aa8bb35455a764d88d2ecbcd88d23c89b",
+        "size_bytes": 12059,
+        "mime_type": "video/mp4",
+        "url": "/demo/ep08-cut-hands.mp4"
+      },
+      "defect_note": null
+    },
+    {
+      "cut_no": 4,
+      "title": "Alt — Chaerin turns (draft)",
+      "status": "draft",
+      "model": "seedance-2.5-flash",
+      "resolution": "480p",
+      "duration_sec": 12,
+      "attempts": 0,
+      "billed_credits": 0,
+      "include_in_proof": false,
+      "prompt_excerpt": "Close medium shot, young woman in an oversized beige coat turns toward camera on a rooftop, wind lifts her hair, neon reflections catch in her eyes, expression shifts from surpris…",
+      "prompt_hash": "cd25e022aa060b95205e52cf4ef84d6f647be6a5c96ba82dc0b0f736feae8587",
+      "fingerprint": "908292573e9532c969f068b16264e84b88e71170b7b73360477dfd2f470f79a9",
+      "media": null,
+      "defect_note": null
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "type": "project.created",
+      "cut_no": null,
+      "payload": {
+        "slug": "ep08-rooftop-reunion",
+        "kind": "short-drama",
+        "aspect_ratio": "9:16",
+        "budget_credits": 120
+      },
+      "created_at": "2026-12-15T01:10:00.000000Z",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "digest_input": "0000000000000000000000000000000000000000000000000000000000000000|ep08-rooftop-reunion|project.created|-|{\"aspect_ratio\":\"9:16\",\"budget_credits\":120,\"kind\":\"short-drama\",\"slug\":\"ep08-rooftop-reunion\"}|2026-12-15T01:10:00.000000Z",
+      "event_hash": "db3b50d685b871517278ff24b8b1283800f3c288341a82915e292bf067f6894d"
+    },
+    {
+      "seq": 2,
+      "type": "cut.created",
+      "cut_no": 1,
+      "payload": {
+        "cut_no": 1,
+        "model": "seedance-2.5-flash",
+        "resolution": "480p",
+        "duration_sec": 12,
+        "credit_cost": 24
+      },
+      "created_at": "2026-12-15T01:11:00.000000Z",
+      "prev_hash": "db3b50d685b871517278ff24b8b1283800f3c288341a82915e292bf067f6894d",
+      "digest_input": "db3b50d685b871517278ff24b8b1283800f3c288341a82915e292bf067f6894d|ep08-rooftop-reunion|cut.created|1|{\"credit_cost\":24,\"cut_no\":1,\"duration_sec\":12,\"model\":\"seedance-2.5-flash\",\"resolution\":\"480p\"}|2026-12-15T01:11:00.000000Z",
+      "event_hash": "8a298e64f51df068bc0a64c2b600b1c6d9dbd88b52a091ff8b27d84c48a0dac7"
+    },
+    {
+      "seq": 3,
+      "type": "generation.started",
+      "cut_no": 1,
+      "payload": {
+        "cut_no": 1,
+        "attempt": 1
+      },
+      "created_at": "2026-12-15T01:12:00.000000Z",
+      "prev_hash": "8a298e64f51df068bc0a64c2b600b1c6d9dbd88b52a091ff8b27d84c48a0dac7",
+      "digest_input": "8a298e64f51df068bc0a64c2b600b1c6d9dbd88b52a091ff8b27d84c48a0dac7|ep08-rooftop-reunion|generation.started|1|{\"attempt\":1,\"cut_no\":1}|2026-12-15T01:12:00.000000Z",
+      "event_hash": "2a987f486814ab35b05fda513d0ffd34a0fbd0711851e845ce9ba2d6208ab18e"
+    },
+    {
+      "seq": 4,
+      "type": "media.attached",
+      "cut_no": 1,
+      "payload": {
+        "cut_no": 1,
+        "sha256": "270188f0e06555e499a562dd829511a10f73ed5eed8526135fb8ee4d22512c3a",
+        "filename": "ep08-cut-01.png",
+        "size_bytes": 75658
+      },
+      "created_at": "2026-12-15T01:13:00.000000Z",
+      "prev_hash": "2a987f486814ab35b05fda513d0ffd34a0fbd0711851e845ce9ba2d6208ab18e",
+      "digest_input": "2a987f486814ab35b05fda513d0ffd34a0fbd0711851e845ce9ba2d6208ab18e|ep08-rooftop-reunion|media.attached|1|{\"cut_no\":1,\"filename\":\"ep08-cut-01.png\",\"sha256\":\"270188f0e06555e499a562dd829511a10f73ed5eed8526135fb8ee4d22512c3a\",\"size_bytes\":75658}|2026-12-15T01:13:00.000000Z",
+      "event_hash": "8b54f49a78b1a54d6b3b1fbec3f9c471d5428d3048f4abd1167c70e31594d9db"
+    },
+    {
+      "seq": 5,
+      "type": "generation.completed",
+      "cut_no": 1,
+      "payload": {
+        "cut_no": 1,
+        "model": "seedance-2.5-flash",
+        "billed_credits": 24,
+        "sha256": "270188f0e06555e499a562dd829511a10f73ed5eed8526135fb8ee4d22512c3a"
+      },
+      "created_at": "2026-12-15T01:14:00.000000Z",
+      "prev_hash": "8b54f49a78b1a54d6b3b1fbec3f9c471d5428d3048f4abd1167c70e31594d9db",
+      "digest_input": "8b54f49a78b1a54d6b3b1fbec3f9c471d5428d3048f4abd1167c70e31594d9db|ep08-rooftop-reunion|generation.completed|1|{\"billed_credits\":24,\"cut_no\":1,\"model\":\"seedance-2.5-flash\",\"sha256\":\"270188f0e06555e499a562dd829511a10f73ed5eed8526135fb8ee4d22512c3a\"}|2026-12-15T01:14:00.000000Z",
+      "event_hash": "637a0ce4b1e0719a8e59da611fca5b5c9e8f07900acf3efe96a91eafbf625da1"
+    },
+    {
+      "seq": 6,
+      "type": "cut.approved",
+      "cut_no": 1,
+      "payload": {
+        "cut_no": 1,
+        "status": "approved"
+      },
+      "created_at": "2026-12-15T01:15:00.000000Z",
+      "prev_hash": "637a0ce4b1e0719a8e59da611fca5b5c9e8f07900acf3efe96a91eafbf625da1",
+      "digest_input": "637a0ce4b1e0719a8e59da611fca5b5c9e8f07900acf3efe96a91eafbf625da1|ep08-rooftop-reunion|cut.approved|1|{\"cut_no\":1,\"status\":\"approved\"}|2026-12-15T01:15:00.000000Z",
+      "event_hash": "532f7a4870e7082ce4eb53421793225cd724e28bbf2d22037d88be0c9c80ecb6"
+    },
+    {
+      "seq": 7,
+      "type": "cut.created",
+      "cut_no": 2,
+      "payload": {
+        "cut_no": 2,
+        "model": "seedance-2.5-flash",
+        "resolution": "480p",
+        "duration_sec": 12,
+        "credit_cost": 24
+      },
+      "created_at": "2026-12-15T01:16:00.000000Z",
+      "prev_hash": "532f7a4870e7082ce4eb53421793225cd724e28bbf2d22037d88be0c9c80ecb6",
+      "digest_input": "532f7a4870e7082ce4eb53421793225cd724e28bbf2d22037d88be0c9c80ecb6|ep08-rooftop-reunion|cut.created|2|{\"credit_cost\":24,\"cut_no\":2,\"duration_sec\":12,\"model\":\"seedance-2.5-flash\",\"resolution\":\"480p\"}|2026-12-15T01:16:00.000000Z",
+      "event_hash": "eaf55ef20f5de5c367f8772bc552b7b7f903887c17d860ab5fae845d44673ee9"
+    },
+    {
+      "seq": 8,
+      "type": "generation.started",
+      "cut_no": 2,
+      "payload": {
+        "cut_no": 2,
+        "attempt": 1
+      },
+      "created_at": "2026-12-15T01:17:00.000000Z",
+      "prev_hash": "eaf55ef20f5de5c367f8772bc552b7b7f903887c17d860ab5fae845d44673ee9",
+      "digest_input": "eaf55ef20f5de5c367f8772bc552b7b7f903887c17d860ab5fae845d44673ee9|ep08-rooftop-reunion|generation.started|2|{\"attempt\":1,\"cut_no\":2}|2026-12-15T01:17:00.000000Z",
+      "event_hash": "6370fdcfe51b636f7701a362dbbb03dbf922c157f96b81624a298aad91e27256"
+    },
+    {
+      "seq": 9,
+      "type": "media.attached",
+      "cut_no": 2,
+      "payload": {
+        "cut_no": 2,
+        "sha256": "85a617082b2f8eaec414a6a465d26dfda909e4b0972c1280764c6ea00296eadb",
+        "filename": "ep08-cut-02.png",
+        "size_bytes": 64527
+      },
+      "created_at": "2026-12-15T01:18:00.000000Z",
+      "prev_hash": "6370fdcfe51b636f7701a362dbbb03dbf922c157f96b81624a298aad91e27256",
+      "digest_input": "6370fdcfe51b636f7701a362dbbb03dbf922c157f96b81624a298aad91e27256|ep08-rooftop-reunion|media.attached|2|{\"cut_no\":2,\"filename\":\"ep08-cut-02.png\",\"sha256\":\"85a617082b2f8eaec414a6a465d26dfda909e4b0972c1280764c6ea00296eadb\",\"size_bytes\":64527}|2026-12-15T01:18:00.000000Z",
+      "event_hash": "a6d80e935e0aac72603d43a0dbb57fc19e2b911fc5741e64c9d07cecaabd39cd"
+    },
+    {
+      "seq": 10,
+      "type": "generation.completed",
+      "cut_no": 2,
+      "payload": {
+        "cut_no": 2,
+        "model": "seedance-2.5-flash",
+        "billed_credits": 24,
+        "sha256": "85a617082b2f8eaec414a6a465d26dfda909e4b0972c1280764c6ea00296eadb"
+      },
+      "created_at": "2026-12-15T01:19:00.000000Z",
+      "prev_hash": "a6d80e935e0aac72603d43a0dbb57fc19e2b911fc5741e64c9d07cecaabd39cd",
+      "digest_input": "a6d80e935e0aac72603d43a0dbb57fc19e2b911fc5741e64c9d07cecaabd39cd|ep08-rooftop-reunion|generation.completed|2|{\"billed_credits\":24,\"cut_no\":2,\"model\":\"seedance-2.5-flash\",\"sha256\":\"85a617082b2f8eaec414a6a465d26dfda909e4b0972c1280764c6ea00296eadb\"}|2026-12-15T01:19:00.000000Z",
+      "event_hash": "028c4d2111fa037564307f31e3eee94641bf8c78b04172beb68a63f2c4c6d111"
+    },
+    {
+      "seq": 11,
+      "type": "cut.approved",
+      "cut_no": 2,
+      "payload": {
+        "cut_no": 2,
+        "status": "approved"
+      },
+      "created_at": "2026-12-15T01:20:00.000000Z",
+      "prev_hash": "028c4d2111fa037564307f31e3eee94641bf8c78b04172beb68a63f2c4c6d111",
+      "digest_input": "028c4d2111fa037564307f31e3eee94641bf8c78b04172beb68a63f2c4c6d111|ep08-rooftop-reunion|cut.approved|2|{\"cut_no\":2,\"status\":\"approved\"}|2026-12-15T01:20:00.000000Z",
+      "event_hash": "0b762d4705e1a9e41f3ec9007cdbef68a1378daeea810c3803e607f8b5df7204"
+    },
+    {
+      "seq": 12,
+      "type": "cut.created",
+      "cut_no": 3,
+      "payload": {
+        "cut_no": 3,
+        "model": "seedance-2.5-flash",
+        "resolution": "480p",
+        "duration_sec": 12,
+        "credit_cost": 24
+      },
+      "created_at": "2026-12-15T01:21:00.000000Z",
+      "prev_hash": "0b762d4705e1a9e41f3ec9007cdbef68a1378daeea810c3803e607f8b5df7204",
+      "digest_input": "0b762d4705e1a9e41f3ec9007cdbef68a1378daeea810c3803e607f8b5df7204|ep08-rooftop-reunion|cut.created|3|{\"credit_cost\":24,\"cut_no\":3,\"duration_sec\":12,\"model\":\"seedance-2.5-flash\",\"resolution\":\"480p\"}|2026-12-15T01:21:00.000000Z",
+      "event_hash": "09af5dbb34a8f8919d09a0ab7758eadb45cf12a10310ac084e3276929f149f45"
+    },
+    {
+      "seq": 13,
+      "type": "generation.started",
+      "cut_no": 3,
+      "payload": {
+        "cut_no": 3,
+        "attempt": 1
+      },
+      "created_at": "2026-12-15T01:22:00.000000Z",
+      "prev_hash": "09af5dbb34a8f8919d09a0ab7758eadb45cf12a10310ac084e3276929f149f45",
+      "digest_input": "09af5dbb34a8f8919d09a0ab7758eadb45cf12a10310ac084e3276929f149f45|ep08-rooftop-reunion|generation.started|3|{\"attempt\":1,\"cut_no\":3}|2026-12-15T01:22:00.000000Z",
+      "event_hash": "cacf986a1ec08aa42a3d1f1aeea0937d343bce9cccc3566045813edf8c3e83b1"
+    },
+    {
+      "seq": 14,
+      "type": "media.attached",
+      "cut_no": 3,
+      "payload": {
+        "cut_no": 3,
+        "sha256": "9cee7ac2019e6f77bc19b2af2c164b1aa8bb35455a764d88d2ecbcd88d23c89b",
+        "filename": "ep08-cut-hands.mp4",
+        "size_bytes": 12059
+      },
+      "created_at": "2026-12-15T01:23:00.000000Z",
+      "prev_hash": "cacf986a1ec08aa42a3d1f1aeea0937d343bce9cccc3566045813edf8c3e83b1",
+      "digest_input": "cacf986a1ec08aa42a3d1f1aeea0937d343bce9cccc3566045813edf8c3e83b1|ep08-rooftop-reunion|media.attached|3|{\"cut_no\":3,\"filename\":\"ep08-cut-hands.mp4\",\"sha256\":\"9cee7ac2019e6f77bc19b2af2c164b1aa8bb35455a764d88d2ecbcd88d23c89b\",\"size_bytes\":12059}|2026-12-15T01:23:00.000000Z",
+      "event_hash": "2648201ddad9aa530bd263a3a627febd5aefe5b089f5cfc11e6ef78d771ba197"
+    },
+    {
+      "seq": 15,
+      "type": "generation.completed",
+      "cut_no": 3,
+      "payload": {
+        "cut_no": 3,
+        "model": "seedance-2.5-flash",
+        "billed_credits": 24,
+        "sha256": "9cee7ac2019e6f77bc19b2af2c164b1aa8bb35455a764d88d2ecbcd88d23c89b"
+      },
+      "created_at": "2026-12-15T01:24:00.000000Z",
+      "prev_hash": "2648201ddad9aa530bd263a3a627febd5aefe5b089f5cfc11e6ef78d771ba197",
+      "digest_input": "2648201ddad9aa530bd263a3a627febd5aefe5b089f5cfc11e6ef78d771ba197|ep08-rooftop-reunion|generation.completed|3|{\"billed_credits\":24,\"cut_no\":3,\"model\":\"seedance-2.5-flash\",\"sha256\":\"9cee7ac2019e6f77bc19b2af2c164b1aa8bb35455a764d88d2ecbcd88d23c89b\"}|2026-12-15T01:24:00.000000Z",
+      "event_hash": "d2b8d10f033b6e1493adbeb7b15bda84ba7fd0261dca272d4dd32cfbe74a46df"
+    },
+    {
+      "seq": 16,
+      "type": "cut.review_ready",
+      "cut_no": 3,
+      "payload": {
+        "cut_no": 3,
+        "status": "review"
+      },
+      "created_at": "2026-12-15T01:25:00.000000Z",
+      "prev_hash": "d2b8d10f033b6e1493adbeb7b15bda84ba7fd0261dca272d4dd32cfbe74a46df",
+      "digest_input": "d2b8d10f033b6e1493adbeb7b15bda84ba7fd0261dca272d4dd32cfbe74a46df|ep08-rooftop-reunion|cut.review_ready|3|{\"cut_no\":3,\"status\":\"review\"}|2026-12-15T01:25:00.000000Z",
+      "event_hash": "9188b961e1d92d5f8de906b4fbccb32b6095205bd1701c6c64f04ef65f1f60fe"
+    },
+    {
+      "seq": 17,
+      "type": "cut.created",
+      "cut_no": 4,
+      "payload": {
+        "cut_no": 4,
+        "model": "seedance-2.5-flash",
+        "resolution": "480p",
+        "duration_sec": 12,
+        "credit_cost": 24
+      },
+      "created_at": "2026-12-15T01:26:00.000000Z",
+      "prev_hash": "9188b961e1d92d5f8de906b4fbccb32b6095205bd1701c6c64f04ef65f1f60fe",
+      "digest_input": "9188b961e1d92d5f8de906b4fbccb32b6095205bd1701c6c64f04ef65f1f60fe|ep08-rooftop-reunion|cut.created|4|{\"credit_cost\":24,\"cut_no\":4,\"duration_sec\":12,\"model\":\"seedance-2.5-flash\",\"resolution\":\"480p\"}|2026-12-15T01:26:00.000000Z",
+      "event_hash": "a25972090a44d05560b705c5963577539e3776d589b5a3449611a825259a1c9c"
+    },
+    {
+      "seq": 18,
+      "type": "proof.published",
+      "cut_no": null,
+      "payload": {
+        "slug": "ep08-rooftop-reunion",
+        "cuts_in_proof": 3,
+        "cuts_total": 4,
+        "credits_committed": 72,
+        "budget_credits": 120,
+        "head_before": "a25972090a44d05560b705c5963577539e3776d589b5a3449611a825259a1c9c"
+      },
+      "created_at": "2026-12-15T01:27:00.000000Z",
+      "prev_hash": "a25972090a44d05560b705c5963577539e3776d589b5a3449611a825259a1c9c",
+      "digest_input": "a25972090a44d05560b705c5963577539e3776d589b5a3449611a825259a1c9c|ep08-rooftop-reunion|proof.published|-|{\"budget_credits\":120,\"credits_committed\":72,\"cuts_in_proof\":3,\"cuts_total\":4,\"head_before\":\"a25972090a44d05560b705c5963577539e3776d589b5a3449611a825259a1c9c\",\"slug\":\"ep08-rooftop-reunion\"}|2026-12-15T01:27:00.000000Z",
+      "event_hash": "19fccf22b4833285a1d75d35b14b8d4a919924b79571303d204afe56ecccdbad"
+    }
+  ],
+  "sealed": {
+    "event_count": 18,
+    "head_hash": "19fccf22b4833285a1d75d35b14b8d4a919924b79571303d204afe56ecccdbad",
+    "snapshot_sha256": "b05c29a74e04b2e52639bc6758675264cd1765c21a41ec9df4bbd067f37e9ebc"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "brand": "CutProof Studio Assistant",
+  "networks": [
+    {
+      "name": "cutproof_studio",
+      "front_man": "cutproof_studio_agent",
+      "hocon": "./cutproof_studio.network.json",
+      "description": "Ask what Episode 08 of this AI short drama spent, price a shot before anyone pays for it, check whether a delivered file is the one the studio recorded, and publish the proof page.",
+      "tags": [
+        "agentified-website",
+        "production-ledger",
+        "ai-video",
+        "provenance-verification"
+      ],
+      "sample_queries": [
+        "What has Episode 08 spent so far, and which cuts are still in review?",
+        "Quote a 1080p 12-second take of cut 03 with Seedance 2.5 Flash. Does it fit the cap?",
+        "If I paid for cut 02's prompt again at 480p, what would it cost and why is it blocked?",
+        "Is 270188f0e06555e499a562dd829511a10f73ed5eed8526135fb8ee4d22512c3a one of our delivered files?",
+        "Publish the proof page and give me the URL.",
+        "Can you run the generation for me and approve cut 03?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This network uses page-local actions only. It calls no partner site and no MCP server."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cutproof_studio",
+    "front_man": "cutproof_studio_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#3f6b12"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cutproof_studio",
+        "front_man": "cutproof_studio_agent",
+        "aliases": [
+          "cutproof_studio",
+          "cutproof_studio_agent"
+        ],
+        "url": "cutproof_studio"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_studio_state",
+      "quote_run",
+      "verify_media_hash",
+      "publish_proof"
+    ]
+  }
+}

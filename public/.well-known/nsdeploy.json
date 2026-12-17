@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "cutproof_studio",
+      "front_man": "cutproof_studio_agent",
+      "aliases": [
+        "cutproof_studio",
+        "cutproof_studio_agent"
+      ],
+      "url": "cutproof_studio"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
