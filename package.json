@@ -2,6 +2,7 @@
   "name": "cutproof",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "CutProof \u2014 a production ledger, credit guard, and tamper-evident proof page for AI video and webtoon studios.",
   "scripts": {
     "dev": "next dev",

@@ -459,3 +459,7 @@ No secrets are committed. `.env*`, `.secrets/`, `amplify.local.json`, and `.ampl
 - Anonymous sign-off has no rate limiting in this build (see *Before public launch*).
 - Auth is email/password only (the simplest Amplify Gen 3 path); social providers can be added in `amplify.jsonc` `backend.auth.socialProviders`.
 - The browser demo adapters are intentionally local-only and not a substitute for the RLS-backed Amplify path.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Junghwan Han (Eastern Wood Studio).
