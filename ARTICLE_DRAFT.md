@@ -4,10 +4,10 @@
 > - [ ] Run `aws agent-toolkit add-skill --skill-name aws-amplify`, restart the agent, and capture the required screenshot/proof for the submission.
 > - [ ] Deploy with `aws amplifygen3 deploy`, add the live preview URL below, and test the sign-up flow on the deployed site.
 > - [ ] Confirm the cost section against your final Amplify plan and any later changes.
-> - [ ] Replace `[LIVE URL]` and `[GITHUB REPO URL]` in the links at the end.
+> - [ ] Replace `[LIVE URL]` in the links at the end (the GitHub repository URL is already filled in).
 
 **Category:** `#commercial-potential`
-**Live app:** [LIVE URL] · **Code:** [GITHUB REPO URL]
+**Live app:** [LIVE URL] · **Code:** https://github.com/woodeastern2-pixel/cutproof
 
 ---
 
@@ -67,4 +67,4 @@ Agencies feel this more sharply: they bill per project, manage several models, h
 ## Links
 
 - Live app: [LIVE URL]
-- Code: [GITHUB REPO URL]
+- Code: https://github.com/woodeastern2-pixel/cutproof

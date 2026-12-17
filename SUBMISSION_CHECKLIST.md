@@ -52,7 +52,7 @@ The build sandbox had no `aws` CLI, no `aws agent-toolkit`, no Docker, and no AW
    npm run test:rls
    ```
    The live test creates its own throwaway users and deletes them; if it is interrupted, remove the `cutproof-owner-*` / `cutproof-other-*` users manually.
-6. **Push to a public GitHub repository** (hackathon requirement #4) with `README.md` at the root or clearly linked. Confirm `.gitignore` keeps `.env*`, `.secrets/`, `amplify.local.json`, and `.amplify/` out. The sample media in `public/demo/` is small (~230 KB) and should be committed so the demo digests stay verifiable.
+6. ~~**Push to a public GitHub repository** (hackathon requirement #4)~~ — **done:** https://github.com/woodeastern2-pixel/cutproof (public, `main`, `README.md` at the root, 88 files). `.gitignore` keeps `.env*`, `.secrets/`, `amplify.local.json`, `.amplify/`, `node_modules/`, `.next/`, and `*.tsbuildinfo` out; the sample media in `public/demo/` (~230 KB) is committed so the demo digests stay verifiable.
 7. **Record the demo video** using `DEMO_SCRIPT.md` (under 3 minutes; target 2:50). Use the judge demo for a repeatable state, and the live preview URL plus the real proof slug in the closing card.
 8. **Finalize `ARTICLE_DRAFT.md`**:
    - remove the draft-notes block,
