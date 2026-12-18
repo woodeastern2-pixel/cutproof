@@ -35,7 +35,7 @@ The sandbox stores everything in `localStorage` under `cutproof.sandbox.v1`, sep
 
 ## Open Agentic Web — the agent layer (new, 2026-12-17)
 
-CutProof is now a site an agent can walk into. Alongside the human studio, `/agentic/` publishes the same production ledger through the [Cognizant AI Lab Worldwide Agentic Web MVP profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md): a public manifest, a resolved Neuro SAN network, a browser runtime the visitor funds with their own key, and four actions the agent calls on this site.
+CutProof is now a site an agent can walk into. Alongside the human studio, `/agentic/` publishes the same production ledger through the [Cognizant AI Lab Worldwide Agentic Web MVP profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md): a public manifest, a resolved Neuro SAN network, a browser runtime with a no-key scripted demo and optional direct BYOK inference, and four actions the agent calls on this site.
 
 ![CutProof agentic surface](docs/screenshots/30-agentic-hero.png)
 
@@ -48,8 +48,9 @@ More: [the ledger an agent reads](docs/screenshots/31-agentic-board.png) · [a p
 | Public manifest | `/agentic/agent-manifest.json` | Brand, network, `front_man` (`cutproof_studio_agent`), sample queries, the LLM router, the `nsdeploy-link/v1` exports, and `actions.agentTools` naming the four actions |
 | Network | `/agentic/cutproof_studio.network.json`, `/agentic/cutproof_studio.hocon` | The resolved agent network (HOCON, as the spec asks) with one front agent that owns the four tools |
 | Discovery | `/.well-known/nsdeploy.json`, `/.well-known/nsdeploy-agent.json`, `/agentic/links.json` | The link and MCP discovery files another site reads before it resolves this one |
-| Runtime | `/agentic/runtime/` | The reference browser runtime, vendored verbatim (Apache-2.0 — see `public/agentic/runtime/NOTICE.md`): sandboxed tool execution, BYOK provider settings, action confirmation |
-| Agent page | `/agentic/index.html` | The ledger as published data, the same four actions as manual controls, and the assistant chat with a BYOK key field. Works without a key except the chat |
+| Runtime | `/agentic/runtime/` | The reference browser runtime (Apache-2.0 — see `public/agentic/runtime/NOTICE.md`), with documented demo/BYOK credential protections: sandboxed tool execution, provider settings, action confirmation |
+| Agent page | `/agentic/index.html` | The ledger, four manual controls and chat work without a key. Optional BYOK uses the same network through a real provider |
+| No-key router | `/api/agent-demo/v1/chat/completions` | Stateless OpenAI-compatible JSON/SSE script. Returns tool calls for the browser network; never invokes a model, executes website actions, or accepts visitor keys |
 | Site actions | `/agentic/site-actions.js`, `/agentic/app.js`, `/agentic/studio-core.js` | The four actions, each wrapping the same function the page's own buttons call |
 | Proof page | `/agentic/proof.html` | A static proof page the agent can point at, with the browser-side chain re-computation and file verifier |
 | Bridge | `/agentic/bridge/action-bridge.html` | The frame another origin loads to run the reads this site shares, with `frame-ancestors *` on that one document |
@@ -80,7 +81,7 @@ The agent cannot add, edit, approve or delete a cut, attach a file, change the b
   - `publish_proof` opens the page's confirmation dialog, then appends event 19 and returns the proof page at ledger version 2; a second publish with `expected_version: 1` is refused with *“The ledger moved to version 2 since you read it”*;
   - the published proof page recomputes the chain (19 events) and the file verifier answers *Match — this is exactly the file recorded on Cut 01*;
   - cross-origin fetches from a second origin (`127.0.0.1:3100`) succeed for `agent-manifest.json`, `cutproof_studio.network.json`, `links.json` and `/.well-known/nsdeploy.json`.
-- Not run here: the assistant chat itself needs a visitor's BYOK key, so the tool-calling loop was exercised through the runtime's action API with the same confirmation rule the agent loop applies (reads and quotes run; an irreversible action goes through the page's dialog). The live site has not been redeployed with this layer yet.
+- Historical limitation of the 2026-12-17 check: chat then needed BYOK, so that run exercised actions rather than chat. The 2026-12-18 local patch adds no-key chat; its current checks and deployment boundary are documented in `docs/NO_KEY_DEMO.md`.
 
 ---
 

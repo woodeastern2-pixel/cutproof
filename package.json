@@ -9,7 +9,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/unit.test.mjs tests/upgrade.test.mjs tests/generation.test.mjs",
+    "test": "node --test tests/unit.test.mjs tests/upgrade.test.mjs tests/generation.test.mjs tests/agent-demo.test.mjs tests/agent-demo-http.test.mjs tests/agent-demo-routing.test.mjs",
+    "test:agent-demo": "node --test tests/agent-demo.test.mjs tests/agent-demo-http.test.mjs tests/agent-demo-routing.test.mjs",
+    "test:agent-demo:browser": "node --test tests/agent-demo-browser.test.mjs",
     "test:rls": "node --test tests/rls.test.mjs",
     "test:schema": "node --test tests/schema.test.mjs tests/generation-schema.test.mjs"
   },

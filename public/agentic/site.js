@@ -4,6 +4,7 @@
 // reviewDetails() below uses App, the page object app.js exports, so the dialog and the
 // page's own buttons read the same studio.
 import { App } from './app.js'
+import { saveTabByokSetup } from './runtime/byok.js'
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -14,7 +15,7 @@ import { App } from './app.js'
  */
 export class AssistantMount {
   /**
-   * The first chat message once the visitor has a key: what the assistant can do here.
+   * The first chat message: the same actions are available in both inference modes.
    */
   static GREETING =
     'I read the Episode 08 production ledger on this page. Ask me what a cut cost, what is left in the budget, what a new shot would cost and whether it duplicates one already paid for, or whether a file digest is one this studio delivered. I can also publish the proof page — I will ask you first.'
@@ -54,9 +55,26 @@ export class AssistantMount {
       const needsKey = AssistantMount.needsKey(booted.engine)
       if (status) {
         status.textContent = needsKey
-          ? 'Assistant ready. Add your AI provider key in ⚙ AI model settings below to start chatting. Everything above works without it.'
-          : 'Assistant connected to this page.'
+          ? 'Your chosen AI provider needs a key. Add it in AI model settings, or use the no-key demo.'
+          : booted.engine.mockLLM
+            ? 'No-key demo ready. Ask about production, quotes or file hashes. Add your own key for an LLM.'
+            : 'Assistant connected to your AI provider. Your key goes directly to that provider.'
       }
+      const demoButton = document.querySelector('#assistant-demo-mode')
+      if (demoButton) {
+        demoButton.hidden = booted.engine.mockLLM
+        demoButton.addEventListener('click', () => {
+          // An empty tab setup overrides a saved profile without deleting it.
+          saveTabByokSetup({ key: '', router: '', model: '' })
+          location.reload()
+        })
+      }
+      AssistantMount.showDemoMode()
+      booted.trace.addEventListener('event', (event) => {
+        if (event.detail.kind === 'model_call' && event.detail.phase === 'end' && event.detail.status !== 'error') {
+          AssistantMount.showDemoMode()
+        }
+      })
       if (!needsKey) AssistantMount.greet()
       return booted.engine
     } catch (error) {
@@ -91,7 +109,20 @@ export class AssistantMount {
    */
   static greet() {
     const first = document.querySelector('#ns-msgs .ns-msg.bot')
-    if (first) first.textContent = AssistantMount.GREETING
+    if (first) first.textContent =
+      (AssistantMount.engine?.mockLLM ? 'No-key scripted demo — no LLM is running. ' : '') + AssistantMount.GREETING
+  }
+
+  /** Label the script honestly while keeping the runtime's real-provider/error badges. */
+  static showDemoMode() {
+    if (!AssistantMount.engine?.mockLLM) return
+    const badge = document.querySelector('#agent-app .ns-llmbadge')
+    if (badge && !badge.classList.contains('error')) {
+      badge.textContent = 'No-key demo · scripted'
+      badge.title = 'Runs this published agent network with a scripted router and real website tools. No LLM or API key is used.'
+    }
+    const inUse = document.querySelector('#ns-in-use')
+    if (inUse) inUse.textContent = 'No API key · scripted demo · website tools enabled'
   }
 
   /**

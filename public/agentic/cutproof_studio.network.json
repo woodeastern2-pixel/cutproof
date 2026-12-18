@@ -3,8 +3,8 @@
     "description": "Ask what Episode 08 of this AI short drama spent, price a shot before anyone pays for it, check whether a delivered file is the one the studio recorded, and publish the proof page.",
     "sample_queries": [
       "What has Episode 08 spent so far, and which cuts are still in review?",
-      "Quote a 1080p 12-second take of cut 03 with Seedance 2.5 Flash. Does it fit the cap?",
-      "If I paid for cut 02's prompt again at 480p, what would it cost and why is it blocked?",
+      "Quote Seedance 2.5 Flash, 1080p, 12 seconds. Prompt: \"An original 9:16 12s sunrise shot, same character and wardrobe, slowly tracking the river.\" Does it fit the cap?",
+      "Quote Seedance 2.5 Flash, 480p, 12 seconds. Prompt: \"Insert close-up, both hands holding a phone with a cracked screen, rooftop wind, neon light across fingers, slow tilt up, 9:16 vertical, realistic anatomy, natural hand grip.\" Why is paying for this sample shot again blocked?",
       "Is 270188f0e06555e499a562dd829511a10f73ed5eed8526135fb8ee4d22512c3a one of our delivered files?",
       "Publish the proof page and give me the URL.",
       "Can you run the generation for me and approve cut 03?"

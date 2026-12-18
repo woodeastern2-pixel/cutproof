@@ -27,7 +27,8 @@ function normOrigin(url) {
 function sameRouter(left, right) {
   try {
     const normalize = (value) => {
-      const url = new URL(value);
+      // CutProof: compare a saved absolute URL with the same-origin demo path.
+      const url = new URL(value, globalThis.location?.href);
       const loopback = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(url.hostname);
       const host = loopback ? "loopback" : url.hostname.toLowerCase();
       return `${url.protocol}//${host}:${url.port}${url.pathname.replace(/\/$/, "")}${url.search}`;

@@ -60,7 +60,8 @@ export class LlmClient {
     // A publisher-funded router is paid for by the site. It needs no key and
     // never receives the visitor's.
     this.publisherFunded = !!publisherFunded;
-    this.apiKey = this.publisherFunded ? "" : apiKey || "";
+    // CutProof: a scripted demo is never a destination for a visitor's key.
+    this.apiKey = this.publisherFunded || this.mock ? "" : apiKey || "";
   }
 
   // messages: [{role, content, tool_calls?, tool_call_id?, name?}]
@@ -76,6 +77,10 @@ export class LlmClient {
       throw new Error(`An AI provider key is required for ${hostOf(this.baseUrl) || "the configured provider"}. Open ⚙ AI model settings, paste your key, then select Save and start. Your key stays in this browser and is sent only to the configured provider.`);
     }
     assertModelForRouter(model, this.mock, hostOf(this.baseUrl));
+    if (this.apiKey && typeof location !== "undefined"
+        && new URL(this.baseUrl, location.href).origin === location.origin) {
+      throw new Error("Your API key cannot be sent to this site's server. Choose your AI provider's direct URL in AI model settings.");
+    }
     const span = this.trace?.start("model_call", {
       parent: parentSpan,
       origin,
@@ -128,6 +133,8 @@ export class LlmClient {
         method: "POST",
         headers,
         body: JSON.stringify(body),
+        credentials: "omit",
+        cache: "no-store",
         signal,
       });
       if (!resp.ok) {

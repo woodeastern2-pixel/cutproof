@@ -47,7 +47,7 @@
             >Worldwide Agentic Web MVP spec</a
           >
           describes it: a public <code>agent-manifest.json</code>, a resolved Neuro SAN network, a runtime that runs it
-          in your browser on your own key, and four actions the agent calls on this site.
+          in your browser with a no-key scripted demo or your own AI provider key, and four actions the agent calls on this site.
         </p>
         <div class="hero-actions">
           <a class="button primary" href="#assistant">Ask the studio assistant</a>
@@ -69,7 +69,7 @@
           </div>
           <div>
             <dt>Inference</dt>
-            <dd>Your router and your key. This site never pays for or stores a key.</dd>
+            <dd>No-key scripted demo, or your own router and key sent directly from this browser.</dd>
           </div>
         </dl>
       </section>
@@ -213,20 +213,22 @@
           before anyone spends a credit.
         </p>
         <p class="assistant-note">
-          Your messages and the studio data it reads go to the LLM provider you choose in the settings below. Your key
-          stays in this browser and is sent only to that provider. Publishing asks you first, and writes only your own
-          copy of the ledger.
+          Start without an API key: the scripted demo uses this episode's real website tools. It handles production
+          status, quotes and file hashes; it is not a general-purpose LLM. Demo messages and tool results go to this
+          site's demo endpoint. If you add a key, they go directly to your chosen AI provider instead. Publishing asks
+          you first and writes only your browser's copy of the ledger.
         </p>
         <p id="assistant-status" role="status">
           Connecting the assistant… If this message stays, the assistant could not load. The page and its four controls
           still work without it.
         </p>
+        <button type="button" class="button" id="assistant-demo-mode" hidden>Use no-key demo</button>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-tools">
             <div data-ns-slot="agents"></div>
             <details class="assistant-settings">
-              <summary>⚙ AI model settings</summary>
+              <summary>⚙ AI model settings · optional</summary>
               <div data-ns-slot="settings"></div>
             </details>
           </div>
@@ -239,8 +241,9 @@
         <ul class="plain-list">
           <li>
             The ledger is the <strong>public sample episode</strong> that ships with CutProof — real files, real
-            SHA-256 digests, the real rate card and a real hash chain. There is no server in the loop: the manifest,
-            network and ledger are static files, and the runtime runs in your tab.
+            SHA-256 digests, the sample rate card and a real hash chain. The manifest, network and ledger are static
+            files. The runtime and website actions run in your tab; the no-key chat uses a stateless scripted endpoint
+            on this site. Quotes use this sample's rate card, not live provider pricing.
           </li>
           <li>
             <strong>Reads</strong> answers from the ledger. <strong>quote_run</strong> prices one run and checks it

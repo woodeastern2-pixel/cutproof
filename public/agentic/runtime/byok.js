@@ -1,10 +1,9 @@
 // byok.js - persistent browser-side BYOK profile storage.
 //
-// Keys never go in URLs. Profiles are stored in localStorage, and on loopback
-// hosts only we mirror them to a host cookie so settings follow nsDeploy across
-// localhost/127.0.0.1 ports. Do not enable cookie mirroring for non-local hosts:
-// cookies are sent to the serving host on every request. The setup applied in a
-// tab is also kept in that tab's sessionStorage, so other tabs cannot change it.
+// CutProof: keys never go in URLs or cookies, including on loopback hosts.
+// Profiles remain in localStorage and the active setup stays in sessionStorage.
+// The upstream local-development cookie mirror is disabled because browsers send
+// cookies back to the site even on a document reload.
 
 import { normalizeModelName } from "./model.js";
 
@@ -23,6 +22,15 @@ const MAX_PROFILES = 12;
 const emptyStore = () => ({ version: VERSION, selectedId: "", updatedAt: "", profiles: [] });
 
 export function loadByokStore() {
+  // Retire the upstream localhost cookie without copying it into another cookie.
+  // Existing localStorage/sessionStorage profiles are left intact.
+  if (typeof document !== "undefined") {
+    try {
+      if (document.cookie.split("; ").some((part) => part.startsWith(`${COOKIE_NAME}=`))) {
+        document.cookie = `${COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax`;
+      }
+    } catch { /* Some embedded documents do not expose cookie storage. */ }
+  }
   const local = readLocalStore();
   const cookie = readCookieStore();
   return newerStore(local, cookie) || emptyStore();
@@ -107,9 +115,8 @@ export function portableByokRouter(router) {
 }
 
 export function canUseByokCookie() {
-  if (typeof location === "undefined") return false;
-  const host = location.hostname;
-  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+  // CutProof sends visitor keys only to their chosen model provider.
+  return false;
 }
 
 // Keep the key, router and model of the setup applied in this tab. Router and
